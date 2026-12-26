@@ -127,14 +127,11 @@
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
 
-                                    <Button x:Name="StyleObsidianCard" Grid.Column="0" Click="StyleCard_Click" Tag="ObsidianDock" HorizontalAlignment="Stretch" Padding="0" CornerRadius="10" BorderThickness="1.5" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                                    <Button x:Name="StyleObsidianCard" Grid.Column="0" Click="StyleCard_Click" Tag="ObsidianDock" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Padding="0" CornerRadius="10" BorderThickness="1.5" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
                                         <StackPanel Spacing="0" HorizontalAlignment="Stretch">
-                                            <Border Height="54" CornerRadius="9,9,0,0" Background="#FF181D27">
+                                            <Border Height="54" CornerRadius="8.5,8.5,0,0" Background="#FF181D27">
                                                 <Border Width="62" Height="16" CornerRadius="0,0,7,7" Background="#FF050507" HorizontalAlignment="Center" VerticalAlignment="Top">
-                                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <Ellipse Width="4" Height="4" Fill="#FFFF6B57" />
-                                                        <Ellipse Width="4" Height="4" Fill="#FF34D399" />
-                                                    </StackPanel>
+                                                    <Border Width="14" Height="1.5" CornerRadius="1" Background="#FF2A2F3B" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
                                             </Border>
                                             <StackPanel Padding="10,8" Spacing="1">
@@ -144,36 +141,30 @@
                                         </StackPanel>
                                     </Button>
 
-                                    <Button x:Name="StyleGlowCard" Grid.Column="1" Click="StyleCard_Click" Tag="PilloraPop" HorizontalAlignment="Stretch" Padding="0" CornerRadius="10" BorderThickness="1.5" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                                    <Button x:Name="StyleGlowCard" Grid.Column="1" Click="StyleCard_Click" Tag="PilloraPop" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Padding="0" CornerRadius="10" BorderThickness="1.5" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
                                         <StackPanel Spacing="0" HorizontalAlignment="Stretch">
-                                            <Border Height="54" CornerRadius="9,9,0,0" Background="#FF141824">
-                                                <Border Width="62" Height="16" CornerRadius="0,0,7,7" Background="#FF111521" BorderBrush="#99FF6B57" BorderThickness="1,0,1,1" HorizontalAlignment="Center" VerticalAlignment="Top">
-                                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <Ellipse Width="4" Height="4" Fill="#FFFF6B57" />
-                                                        <Rectangle Width="12" Height="3" RadiusX="1" RadiusY="1" Fill="#FFFBBF24" />
-                                                    </StackPanel>
+                                            <Border Height="54" CornerRadius="8.5,8.5,0,0" Background="#FF141824">
+                                                <Border Width="62" Height="16" CornerRadius="0,0,7,7" Background="#FF0E1014" BorderBrush="#99E86A54" BorderThickness="1,0,1,1" HorizontalAlignment="Center" VerticalAlignment="Top">
+                                                    <Border Width="14" Height="1.5" CornerRadius="1" Background="#FFE86A54" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
                                             </Border>
                                             <StackPanel Padding="10,8" Spacing="1">
                                                 <TextBlock Text="Glow" FontSize="12.5" FontWeight="SemiBold" />
-                                                <TextBlock Text="Ink + art aura" FontSize="11" Opacity="0.58" />
+                                                <TextBlock Text="Graphite + rim" FontSize="11" Opacity="0.58" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Button>
 
-                                    <Button x:Name="StyleCrystalCard" Grid.Column="2" Click="StyleCard_Click" Tag="Crystal" HorizontalAlignment="Stretch" Padding="0" CornerRadius="10" BorderThickness="1.5" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                                    <Button x:Name="StyleCrystalCard" Grid.Column="2" Click="StyleCard_Click" Tag="Crystal" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" Padding="0" CornerRadius="10" BorderThickness="1.5" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
                                         <StackPanel Spacing="0" HorizontalAlignment="Stretch">
-                                            <Border Height="54" CornerRadius="9,9,0,0" Background="#FFDDE5F0">
-                                                <Border Width="62" Height="16" CornerRadius="0,0,7,7" Background="#B3242D42" BorderBrush="#99FFFFFF" BorderThickness="1,0,1,1" HorizontalAlignment="Center" VerticalAlignment="Top">
-                                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                        <Ellipse Width="4" Height="4" Fill="#FF38BDF8" />
-                                                        <Ellipse Width="4" Height="4" Fill="#FF34D399" />
-                                                    </StackPanel>
+                                            <Border Height="54" CornerRadius="8.5,8.5,0,0" Background="#FFDDE5F0">
+                                                <Border Width="62" Height="16" CornerRadius="0,0,7,7" Background="#EE15181F" BorderBrush="#99FFFFFF" BorderThickness="1,0,1,1" HorizontalAlignment="Center" VerticalAlignment="Top">
+                                                    <Border Width="14" Height="1.5" CornerRadius="1" Background="#FF9BA2B0" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
                                             </Border>
                                             <StackPanel Padding="10,8" Spacing="1">
                                                 <TextBlock Text="Crystal" FontSize="12.5" FontWeight="SemiBold" />
-                                                <TextBlock Text="Frosted glass" FontSize="11" Opacity="0.58" />
+                                                <TextBlock Text="Frosted graphite" FontSize="11" Opacity="0.58" />
                                             </StackPanel>
                                         </StackPanel>
                                     </Button>
@@ -201,10 +192,10 @@
                             <!-- Layout & Placement -->
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
                                 <StackPanel Spacing="12">
-                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Dock Position" FontWeight="Medium" FontSize="13" /><TextBlock Text="Flush top-edge notch or floating capsule" FontSize="11.5" Opacity="0.6" /></StackPanel><ComboBox x:Name="PositionCombo" Grid.Column="1" Width="156" SelectionChanged="PositionCombo_SelectionChanged"><ComboBoxItem Content="Top Notch" Tag="TopDocked" /><ComboBoxItem Content="Floating Pill" Tag="Floating" /></ComboBox></Grid>
-                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Expanded Width" FontWeight="Medium" FontSize="13" /><TextBlock Text="Standard (548 px) or compact (468 px)" FontSize="11.5" Opacity="0.6" /></StackPanel><ComboBox x:Name="WidthCombo" Grid.Column="1" Width="156" SelectionChanged="WidthCombo_SelectionChanged"><ComboBoxItem Content="Standard" Tag="Standard" /><ComboBoxItem Content="Compact" Tag="Compact" /></ComboBox></Grid>
-                                    <Grid x:Name="TopGapRow" ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Top Gap" FontWeight="Medium" FontSize="13" /><TextBlock x:Name="TopGapLabel" Text="0 px (Floating mode)" FontSize="11.5" Opacity="0.6" /></StackPanel><Slider x:Name="TopGapSlider" Grid.Column="1" Width="156" Minimum="0" Maximum="24" StepFrequency="1" ValueChanged="TopGapSlider_ValueChanged" /></Grid>
-                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Monitor" FontWeight="Medium" FontSize="13" /><TextBlock Text="Display hosting the notch" FontSize="11.5" Opacity="0.6" /></StackPanel><ComboBox x:Name="MonitorCombo" Grid.Column="1" Width="156" SelectionChanged="MonitorCombo_SelectionChanged" /></Grid>
+                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Dock Position" FontWeight="Medium" FontSize="13" /><TextBlock Text="Flush top-edge notch or floating capsule" FontSize="11.5" Opacity="0.6" /></StackPanel><ComboBox x:Name="PositionCombo" Grid.Column="1" Width="188" SelectionChanged="PositionCombo_SelectionChanged"><ComboBoxItem Content="Top Notch" Tag="TopDocked" /><ComboBoxItem Content="Floating Pill" Tag="Floating" /></ComboBox></Grid>
+                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Expanded Width" FontWeight="Medium" FontSize="13" /><TextBlock Text="Standard (600 px) or compact (548 px)" FontSize="11.5" Opacity="0.6" /></StackPanel><ComboBox x:Name="WidthCombo" Grid.Column="1" Width="188" SelectionChanged="WidthCombo_SelectionChanged"><ComboBoxItem Content="Standard" Tag="Standard" /><ComboBoxItem Content="Compact" Tag="Compact" /></ComboBox></Grid>
+                                    <Grid x:Name="TopGapRow" ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Top Gap" FontWeight="Medium" FontSize="13" /><TextBlock x:Name="TopGapLabel" Text="0 px (Floating mode)" FontSize="11.5" Opacity="0.6" /></StackPanel><Slider x:Name="TopGapSlider" Grid.Column="1" Width="188" Minimum="0" Maximum="24" StepFrequency="1" ValueChanged="TopGapSlider_ValueChanged" /></Grid>
+                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Monitor" FontWeight="Medium" FontSize="13" /><TextBlock Text="Display hosting the notch" FontSize="11.5" Opacity="0.6" /></StackPanel><ComboBox x:Name="MonitorCombo" Grid.Column="1" Width="188" SelectionChanged="MonitorCombo_SelectionChanged" /></Grid>
                                     <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
                                         <StackPanel Spacing="2">
                                             <ToggleSwitch x:Name="ArtworkGlowToggle" Header="Ambient album-art glow" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />

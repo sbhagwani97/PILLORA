@@ -408,7 +408,7 @@ public sealed partial class PillWindow : Window
         bool isDocked = s.Position == DockPosition.TopDocked;
         double topGap = isDocked ? 0 : s.FloatingTopGapPx;
         PillContainer.Margin = new Thickness(0, topGap, 0, 0);
-        ExpandedView.Width = s.WidthMode == PillWidthMode.Compact ? 468 : 548;
+        ExpandedView.Width = s.WidthMode == PillWidthMode.Compact ? 548 : 600;
         TabSpacesBtn.Visibility = s.DesktopsTabEnabled ? Visibility.Visible : Visibility.Collapsed;
 
         // Concave shoulder flares appear whenever docked flush to the top bezel
@@ -441,9 +441,10 @@ public sealed partial class PillWindow : Window
         }
         else if (s.Theme == PillPersona.Crystal)
         {
-            surfaceBrush = new SolidColorBrush(Color.FromArgb(214, 23, 26, 33));
+            // High-opacity frosted graphite so underlying web text never bleeds through!
+            surfaceBrush = new SolidColorBrush(Color.FromArgb(244, 21, 24, 31));
             PillBorder.Background = surfaceBrush;
-            PillBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(72, 242, 243, 245));
+            PillBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(90, 242, 243, 245));
             PillBorder.BorderThickness = isDocked ? new Thickness(1, 0, 1, 1) : new Thickness(1);
             PillBorder.CornerRadius = notchCorners;
             PillGlowBorder.Opacity = 0.0;
@@ -482,6 +483,9 @@ public sealed partial class PillWindow : Window
             : new SolidColorBrush(Color.FromArgb(255, 155, 162, 176));
 
         CompactDot.Background = accentBrush;
+        SyncSliderAccent(MediaScrubber, accent);
+        SyncSliderAccent(QuickVolumeSlider, accent);
+        SyncSliderAccent(BrightnessSlider, accent);
         CtrlSoundBtn.Content = s.SoundEnabled ? $"Sound {(int)(s.SoundVolume * 100)}%" : "Sound off";
         CtrlSyncLightBtn.Content = s.SoundSyncLightEnabled ? "Sync on" : "Sync off";
         CtrlSyncLightBtn.Background = new SolidColorBrush(s.SoundSyncLightEnabled
@@ -490,6 +494,14 @@ public sealed partial class PillWindow : Window
         CtrlSyncLightBtn.Foreground = s.SoundSyncLightEnabled
             ? accentBrush
             : new SolidColorBrush(Color.FromArgb(255, 242, 243, 245));
+    }
+
+    private static void SyncSliderAccent(Slider slider, Color accent)
+    {
+        var b = new SolidColorBrush(accent);
+        slider.Resources["SliderTrackValueFill"] = b;
+        slider.Resources["SliderTrackValueFillPointerOver"] = b;
+        slider.Resources["SliderTrackValueFillPressed"] = b;
     }
 
     private Color ResolveAccentColor() => _settings.Current.Accent switch

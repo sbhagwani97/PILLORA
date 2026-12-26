@@ -191,16 +191,16 @@
                                 </Grid.ColumnDefinitions>
 
                                 <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden">
-                                    <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-                                        <Button x:Name="TabMediaBtn" Click="TabBtn_Click" Tag="media" Content="Media" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
-                                        <Button x:Name="TabTodayBtn" Click="TabBtn_Click" Tag="today" Content="Today" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
-                                        <Button x:Name="TabShelfBtn" Click="TabBtn_Click" Tag="shelf" Content="Shelf" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
-                                        <Button x:Name="TabDropBtn" Click="TabBtn_Click" Tag="drop" Content="Drop" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
-                                        <Button x:Name="TabFocusBtn" Click="TabBtn_Click" Tag="focus" Content="Focus" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
-                                        <Button x:Name="TabDevicesBtn" Click="TabBtn_Click" Tag="devices" Content="Devices" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
-                                        <Button x:Name="TabUndoBtn" Click="TabBtn_Click" Tag="undo" Content="Undo" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
-                                        <Button x:Name="TabSpacesBtn" Click="TabBtn_Click" Tag="spaces" Content="Spaces" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
-                                        <Button x:Name="TabControlsBtn" Click="TabBtn_Click" Tag="controls" Content="More" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
+                                    <StackPanel Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+                                        <Button x:Name="TabMediaBtn" Click="TabBtn_Click" Tag="media" Content="Media" CornerRadius="6" Padding="6,4" FontSize="11.5" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabTodayBtn" Click="TabBtn_Click" Tag="today" Content="Today" CornerRadius="6" Padding="6,4" FontSize="11.5" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabShelfBtn" Click="TabBtn_Click" Tag="shelf" Content="Shelf" CornerRadius="6" Padding="6,4" FontSize="11.5" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabDropBtn" Click="TabBtn_Click" Tag="drop" Content="Drop" CornerRadius="6" Padding="6,4" FontSize="11.5" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabFocusBtn" Click="TabBtn_Click" Tag="focus" Content="Focus" CornerRadius="6" Padding="6,4" FontSize="11.5" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabDevicesBtn" Click="TabBtn_Click" Tag="devices" Content="Devices" CornerRadius="6" Padding="6,4" FontSize="11.5" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabUndoBtn" Click="TabBtn_Click" Tag="undo" Content="Undo" CornerRadius="6" Padding="6,4" FontSize="11.5" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabSpacesBtn" Click="TabBtn_Click" Tag="spaces" Content="Spaces" CornerRadius="6" Padding="6,4" FontSize="11.5" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabControlsBtn" Click="TabBtn_Click" Tag="controls" Content="More" CornerRadius="6" Padding="6,4" FontSize="11.5" Background="Transparent" BorderThickness="0,0,0,2" />
                                     </StackPanel>
                                 </ScrollViewer>
 
@@ -247,7 +247,17 @@
                             <Grid ColumnSpacing="10">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <TextBlock x:Name="MediaPosText" Text="0:00" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="#FF9BA2B0" VerticalAlignment="Center" />
-                                <Slider x:Name="MediaScrubber" Grid.Column="1" Minimum="0" Maximum="100" Value="0" VerticalAlignment="Center" PointerCaptureLost="MediaScrubber_PointerCaptureLost" />
+                                <Slider x:Name="MediaScrubber" Grid.Column="1" Minimum="0" Maximum="100" Value="0" VerticalAlignment="Center" PointerCaptureLost="MediaScrubber_PointerCaptureLost">
+                                    <Slider.Resources>
+                                        <SolidColorBrush x:Key="SliderTrackValueFill" Color="#FFE86A54" />
+                                        <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#FFE86A54" />
+                                        <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#FFE86A54" />
+                                        <SolidColorBrush x:Key="SliderThumbBackground" Color="#FFF2F3F5" />
+                                        <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#FFF2F3F5" />
+                                        <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#FFF2F3F5" />
+                                        <SolidColorBrush x:Key="SliderTrackFill" Color="#FF2A2F3B" />
+                                    </Slider.Resources>
+                                </Slider>
                                 <TextBlock x:Name="MediaDurText" Grid.Column="2" Text="0:00" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="#FF9BA2B0" VerticalAlignment="Center" />
                             </Grid>
 
@@ -260,7 +270,17 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Right">
                                     <Button Click="MuteBtn_Click" CornerRadius="6" Width="28" Height="28" Padding="0" Background="Transparent" Foreground="#FF9BA2B0" BorderThickness="0"><FontIcon x:Name="MuteIcon" Glyph="&#xE767;" FontSize="12.5" /></Button>
-                                    <Slider x:Name="QuickVolumeSlider" Width="116" Minimum="0" Maximum="100" ValueChanged="QuickVolumeSlider_ValueChanged" VerticalAlignment="Center" />
+                                    <Slider x:Name="QuickVolumeSlider" Width="116" Minimum="0" Maximum="100" ValueChanged="QuickVolumeSlider_ValueChanged" VerticalAlignment="Center">
+                                        <Slider.Resources>
+                                            <SolidColorBrush x:Key="SliderTrackValueFill" Color="#FFE86A54" />
+                                            <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#FFE86A54" />
+                                            <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#FFE86A54" />
+                                            <SolidColorBrush x:Key="SliderThumbBackground" Color="#FFF2F3F5" />
+                                            <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#FFF2F3F5" />
+                                            <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#FFF2F3F5" />
+                                            <SolidColorBrush x:Key="SliderTrackFill" Color="#FF2A2F3B" />
+                                        </Slider.Resources>
+                                    </Slider>
                                 </StackPanel>
                                 <TextBlock x:Name="AudioDeviceLabel" Grid.Column="2" Text="Speakers" FontSize="11.5" Foreground="#FF9BA2B0" MaxWidth="104" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             </Grid>

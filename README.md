@@ -21,6 +21,16 @@ I wanted a Windows notch that actually earns its spot at the top of the screen i
 
 Inside, you get media controls, calendar countdowns, a file shelf, Wi-Fi QR drops, clipboard history with OCR, floating Markdown notes, AirPods battery levels, focus timers, undo for closed apps and trashed files, and real-time stereo edge lighting synced to whatever is playing.
 
+## In Action
+
+<p align="center">
+  <img src="./docs/assets/notch-expanded.png" alt="Expanded PILLORA notch showing live Spotify playback and underlined tabs" width="100%" />
+</p>
+
+<p align="center">
+  <img src="./docs/assets/preferences.png" alt="PILLORA Preferences window with visual notch style cards and accent swatches" width="88%" />
+</p>
+
 ## Three Styles
 
 <p align="center">
@@ -85,14 +95,6 @@ dotnet build src\Pillora\Pillora.csproj -c Debug -p:Platform=x64 -p:RuntimeIdent
 # Publish a standalone Release build and create Desktop + Start Menu shortcuts
 powershell -ExecutionPolicy Bypass -File tools\install-local.ps1
 ```
-
-## Notes and Research
-
-If you want to dig into how the features map between macOS (Veylit) and Windows, everything is in [`research/`](./research/):
-
-1. **[01 - Veylit Deep Dive](./research/01-veylit-deep-dive.md):** breakdown of `code-savan/veylit` (v2.5.0)
-2. **[02 - Windows Architecture and Parity](./research/02-windows-architecture-and-parity.md):** Windows 10/11 API mapping and real OS limits
-3. **[03 - Competitive Landscape and Brand](./research/03-competitive-landscape-and-brand.md):** market notes, design goals, and original roadmap
 
 ---
 
