@@ -158,6 +158,13 @@ public sealed partial class PillWindow : Window
         }
         _appWindow.IsShownInSwitchers = false;
 
+        // Pure borderless popup window: strip caption/thickframe/sysmenu so zero hidden top frame remains!
+        long style = NativeMethods.GetWindowLongPtrW(_hwnd, NativeMethods.GWL_STYLE).ToInt64();
+        style &= ~(0x00C00000L /*WS_CAPTION*/ | 0x00040000L /*WS_THICKFRAME*/ | 0x00080000L /*WS_SYSMENU*/ | 0x00020000L /*WS_MINIMIZEBOX*/ | 0x00010000L /*WS_MAXIMIZEBOX*/);
+        style |= unchecked((long)(uint)NativeMethods.WS_POPUP) | NativeMethods.WS_VISIBLE;
+        NativeMethods.SetWindowLongPtrW(_hwnd, NativeMethods.GWL_STYLE, new IntPtr(style));
+
+        // Remove DWM border, rounded frame & drop shadow so only our sculpted notch shows
         var margins = new NativeMethods.MARGINS { cxLeftWidth = -1, cxRightWidth = -1, cyTopHeight = -1, cyBottomHeight = -1 };
         NativeMethods.DwmExtendFrameIntoClientArea(_hwnd, ref margins);
         uint noRound = NativeMethods.DWMWCP_DONOTROUND;
@@ -199,11 +206,30 @@ public sealed partial class PillWindow : Window
         _pillVisual = ElementCompositionPreview.GetElementVisual(PillContainer);
         _compositor = _pillVisual.Compositor;
 
+        bool firstActivated = true;
+        Activated += (_, _) =>
+        {
+            if (!firstActivated) return;
+            firstActivated = false;
+            ReapplyFramelessStyle();
+            AnchorToMonitor();
+        };
+
         AnchorToMonitor();
+    }
+
+    private void ReapplyFramelessStyle()
+    {
+        long style = NativeMethods.GetWindowLongPtrW(_hwnd, NativeMethods.GWL_STYLE).ToInt64();
+        style &= ~(0x00C00000L | 0x00040000L | 0x00080000L | 0x00020000L | 0x00010000L);
+        style |= unchecked((long)(uint)NativeMethods.WS_POPUP) | NativeMethods.WS_VISIBLE;
+        NativeMethods.SetWindowLongPtrW(_hwnd, NativeMethods.GWL_STYLE, new IntPtr(style));
     }
 
     private IntPtr WindowSubclassProc(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam, nuint uIdSubclass, nuint dwRefData)
     {
+        // Eliminate every pixel of non-client top/side frame so XAML (0,0) == screen (x, 0)!
+        if (uMsg == NativeMethods.WM_NCCALCSIZE && wParam != IntPtr.Zero) return IntPtr.Zero;
         if (uMsg == NativeMethods.WM_HOTKEY) { _hotkeys?.HandleHotkey(wParam); return IntPtr.Zero; }
         if (uMsg == NativeMethods.WM_CLIPBOARDUPDATE) { _clipboard.HandleClipboardUpdate(); return IntPtr.Zero; }
         if (uMsg == TrayIconService.CallbackMessage) { _tray?.HandleTrayMessage(lParam); return IntPtr.Zero; }
@@ -321,7 +347,16 @@ public sealed partial class PillWindow : Window
         int hPx = (int)Math.Round(HostHeightDip * scale);
         int xPx = target.Rect.Left + ((target.Rect.Right - target.Rect.Left) - wPx) / 2;
         NativeMethods.SetWindowPos(_hwnd, NativeMethods.HWND_TOPMOST, xPx, target.Rect.Top, wPx, hPx,
-            NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_SHOWWINDOW | NativeMethods.SWP_NOOWNERZORDER);
+            NativeMethods.SWP_FRAMECHANGED | NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_SHOWWINDOW | NativeMethods.SWP_NOOWNERZORDER);
+
+        // Self-verify client origin hits exact monitor top (if WinUI child/presenter adds any offset, compensate!)
+        var origin = new NativeMethods.POINT { X = 0, Y = 0 };
+        if (NativeMethods.ClientToScreen(_hwnd, ref origin) && origin.Y != target.Rect.Top)
+        {
+            int deltaY = target.Rect.Top - origin.Y;
+            NativeMethods.SetWindowPos(_hwnd, NativeMethods.HWND_TOPMOST, xPx, target.Rect.Top + deltaY, wPx, hPx,
+                NativeMethods.SWP_FRAMECHANGED | NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_SHOWWINDOW | NativeMethods.SWP_NOOWNERZORDER);
+        }
     }
 
     private void ApplyThemeAndLayout()

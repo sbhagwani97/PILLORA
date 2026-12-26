@@ -28,6 +28,7 @@ internal static class NativeMethods
 
     // Window Messages
     public const uint WM_DESTROY = 0x0002;
+    public const uint WM_NCCALCSIZE = 0x0083;
     public const uint WM_COMMAND = 0x0111;
     public const uint WM_POWERBROADCAST = 0x0218;
     public const uint WM_DISPLAYCHANGE = 0x007E;
@@ -234,6 +235,12 @@ internal static class NativeMethods
 
     [DllImport("user32.dll")]
     public static extern bool GetCursorPos(out POINT lpPoint);
+
+    [DllImport("user32.dll")]
+    public static extern bool ClientToScreen(IntPtr hWnd, ref POINT lpPoint);
+
+    [DllImport("user32.dll")]
+    public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
 
     [DllImport("user32.dll")]
     public static extern short GetKeyState(int nVirtKey);
