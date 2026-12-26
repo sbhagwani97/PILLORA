@@ -8,156 +8,414 @@
         <MicaBackdrop Kind="Base" />
     </Window.SystemBackdrop>
 
-    <ScrollViewer Padding="28,22,28,28">
-        <StackPanel Spacing="16" MaxWidth="640" HorizontalAlignment="Stretch">
-            <!-- Header -->
-            <Grid>
-                <StackPanel Spacing="4">
-                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                        <Border Width="38" Height="22" CornerRadius="999" Background="#FF10131C" BorderBrush="#44FFFFFF" BorderThickness="1">
-                            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Ellipse Width="6" Height="6" Fill="#FFFF6B57" />
-                                <Rectangle Width="12" Height="5" RadiusX="2.5" RadiusY="2.5" Fill="#FF34D399" />
+    <Grid Background="Transparent">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="38" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Seamless Custom Title Bar -->
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Padding="18,0,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                <Border Width="28" Height="11" CornerRadius="0,0,5,5" Background="#FF050507" BorderBrush="#26FFFFFF" BorderThickness="1,0,1,1">
+                    <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Ellipse Width="3.5" Height="3.5" Fill="#FFFF6B57" />
+                        <Ellipse Width="3.5" Height="3.5" Fill="#FF34D399" />
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="PILLORA" FontSize="12" FontWeight="SemiBold" Opacity="0.9" />
+                <TextBlock Text="Preferences" FontSize="12" Opacity="0.52" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Two-Column Settings Shell -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="196" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Navigation Rail -->
+            <Border Grid.Column="0"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="0,1,1,0"
+                    Padding="12,16,12,14">
+                <Grid RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Mini Brand Header -->
+                    <StackPanel Grid.Row="0" Spacing="2" Padding="8,0,8,8">
+                        <TextBlock Text="Settings" FontSize="20" FontWeight="Bold" />
+                        <TextBlock Text="Changes apply live" FontSize="11.5" Opacity="0.55" />
+                    </StackPanel>
+
+                    <!-- Section Buttons -->
+                    <StackPanel Grid.Row="1" Spacing="3">
+                        <Button x:Name="NavAppearance" Click="NavBtn_Click" Tag="appearance" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" CornerRadius="8" Padding="10,8" BorderThickness="0">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon Glyph="&#xE790;" FontSize="14" />
+                                <TextBlock Text="Appearance" FontSize="13" FontWeight="Medium" />
                             </StackPanel>
-                        </Border>
-                        <TextBlock Text="PILLORA Preferences" FontSize="23" FontWeight="Bold" />
+                        </Button>
+                        <Button x:Name="NavLights" Click="NavBtn_Click" Tag="lights" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" CornerRadius="8" Padding="10,8" BorderThickness="0">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon Glyph="&#xE706;" FontSize="14" />
+                                <TextBlock Text="Lights &amp; Sync" FontSize="13" FontWeight="Medium" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavSound" Click="NavBtn_Click" Tag="sound" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" CornerRadius="8" Padding="10,8" BorderThickness="0">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon Glyph="&#xE767;" FontSize="14" />
+                                <TextBlock Text="Sound Effects" FontSize="13" FontWeight="Medium" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavModules" Click="NavBtn_Click" Tag="modules" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" CornerRadius="8" Padding="10,8" BorderThickness="0">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon Glyph="&#xE74C;" FontSize="14" />
+                                <TextBlock Text="Modules" FontSize="13" FontWeight="Medium" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NavGeneral" Click="NavBtn_Click" Tag="general" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" CornerRadius="8" Padding="10,8" BorderThickness="0">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon Glyph="&#xE713;" FontSize="14" />
+                                <TextBlock Text="General" FontSize="13" FontWeight="Medium" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
-                    <TextBlock Text="Everything, one little pill. All 15 capabilities · live updates." FontSize="12.5" Opacity="0.72" />
-                </StackPanel>
-                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Click="OpenTour_Click" Content="Welcome Tour" CornerRadius="999" Padding="14,6" FontSize="12" />
-            </Grid>
 
-            <!-- THEME & APPEARANCE -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="14" Padding="18">
-                <StackPanel Spacing="12">
-                    <TextBlock Text="Theme &amp; Appearance" FontSize="15" FontWeight="SemiBold" />
-                    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Notch Style" FontWeight="Medium" /><TextBlock Text="Obsidian Notch (default), Glow Notch, or Crystal Notch" FontSize="12" Opacity="0.68" /></StackPanel><ComboBox x:Name="ThemeCombo" Grid.Column="1" Width="170" SelectionChanged="ThemeCombo_SelectionChanged"><ComboBoxItem Content="Obsidian Notch" Tag="ObsidianDock" /><ComboBoxItem Content="Glow Notch" Tag="PilloraPop" /><ComboBoxItem Content="Crystal Notch" Tag="Crystal" /></ComboBox></Grid>
-                    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Accent Color" FontWeight="Medium" /><TextBlock Text="Adaptive pulls tint from playing album artwork" FontSize="12" Opacity="0.68" /></StackPanel><ComboBox x:Name="AccentCombo" Grid.Column="1" Width="170" SelectionChanged="AccentCombo_SelectionChanged"><ComboBoxItem Content="Adaptive" Tag="Adaptive" /><ComboBoxItem Content="Coral" Tag="Coral" /><ComboBoxItem Content="Mint" Tag="Mint" /><ComboBoxItem Content="Sky" Tag="Sky" /><ComboBoxItem Content="Amber" Tag="Amber" /><ComboBoxItem Content="Violet" Tag="Violet" /></ComboBox></Grid>
-                    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Dock Position" FontWeight="Medium" /><TextBlock Text="Flush top-edge notch (default) or floating capsule" FontSize="12" Opacity="0.68" /></StackPanel><ComboBox x:Name="PositionCombo" Grid.Column="1" Width="170" SelectionChanged="PositionCombo_SelectionChanged"><ComboBoxItem Content="Top Notch" Tag="TopDocked" /><ComboBoxItem Content="Floating Pill" Tag="Floating" /></ComboBox></Grid>
-                    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Expanded Width" FontWeight="Medium" /><TextBlock Text="Standard (548 px) or compact (468 px)" FontSize="12" Opacity="0.68" /></StackPanel><ComboBox x:Name="WidthCombo" Grid.Column="1" Width="170" SelectionChanged="WidthCombo_SelectionChanged"><ComboBoxItem Content="Standard" Tag="Standard" /><ComboBoxItem Content="Compact" Tag="Compact" /></ComboBox></Grid>
-                    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Top Gap (Floating Mode)" FontWeight="Medium" /><TextBlock x:Name="TopGapLabel" Text="8 px below top edge" FontSize="12" Opacity="0.68" /></StackPanel><Slider x:Name="TopGapSlider" Grid.Column="1" Width="170" Minimum="0" Maximum="24" StepFrequency="1" ValueChanged="TopGapSlider_ValueChanged" /></Grid>
-                    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Display Monitor" FontWeight="Medium" /><TextBlock Text="Which monitor hosts PILLORA" FontSize="12" Opacity="0.68" /></StackPanel><ComboBox x:Name="MonitorCombo" Grid.Column="1" Width="170" SelectionChanged="MonitorCombo_SelectionChanged" /></Grid>
-                    <ToggleSwitch x:Name="ArtworkGlowToggle" Header="Ambient album-art glow" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="ReduceMotionToggle" Header="Reduce motion (disable springs &amp; loops)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                </StackPanel>
+                    <!-- Bottom Rail Footer -->
+                    <StackPanel Grid.Row="2" Spacing="6" Padding="2,8,2,0">
+                        <Button Click="OpenTour_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" CornerRadius="8" Padding="10,7" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" Spacing="9">
+                                <FontIcon Glyph="&#xE897;" FontSize="13" Opacity="0.8" />
+                                <TextBlock Text="Welcome Tour" FontSize="12" FontWeight="Medium" />
+                            </StackPanel>
+                        </Button>
+                        <Button Click="OpenConfigFolder_Click" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" CornerRadius="8" Padding="10,6" Background="Transparent" BorderThickness="0">
+                            <StackPanel Orientation="Horizontal" Spacing="9" Opacity="0.65">
+                                <FontIcon Glyph="&#xE8B7;" FontSize="12" />
+                                <TextBlock Text="Open Config Folder" FontSize="11.5" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
             </Border>
 
-            <!-- SOUND EFFECTS -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="14" Padding="18">
-                <StackPanel Spacing="12">
-                    <Grid><StackPanel><TextBlock Text="Sound Effects" FontSize="15" FontWeight="SemiBold" /><TextBlock Text="Warm locally synthesized 44.1 kHz cues" FontSize="12" Opacity="0.68" /></StackPanel><ToggleSwitch x:Name="SoundMasterToggle" HorizontalAlignment="Right" VerticalAlignment="Center" OnContent="On" OffContent="Off" Toggled="SoundMasterToggle_Toggled" /></Grid>
-                    <Grid ColumnSpacing="14"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Master Sound Volume" FontWeight="Medium" /><TextBlock x:Name="SoundVolumeLabel" Text="55%" FontSize="12" Opacity="0.68" /></StackPanel><Slider x:Name="SoundVolumeSlider" Grid.Column="1" Width="190" Minimum="0" Maximum="100" ValueChanged="SoundVolumeSlider_ValueChanged" /></Grid>
-                    <StackPanel Spacing="2">
-                        <ToggleSwitch x:Name="SoundMorphToggle" Header="Expand, collapse, drop &amp; click ticks" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                        <ToggleSwitch x:Name="SoundFocusToggle" Header="Focus timer start &amp; complete chimes" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                        <ToggleSwitch x:Name="SoundPrivacyToggle" Header="Privacy Shield on/off cues" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                        <ToggleSwitch x:Name="SoundHudToggle" Header="Volume &amp; Caps Lock HUD blips" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Button Click="PreviewExpand_Click" Content="Expand" CornerRadius="999" Padding="10,4" FontSize="12" />
-                        <Button Click="PreviewCollapse_Click" Content="Collapse" CornerRadius="999" Padding="10,4" FontSize="12" />
-                        <Button Click="PreviewTick_Click" Content="Tick" CornerRadius="999" Padding="10,4" FontSize="12" />
-                        <Button Click="PreviewFocusStart_Click" Content="Focus" CornerRadius="999" Padding="10,4" FontSize="12" />
-                        <Button Click="PreviewFocusDone_Click" Content="Done" CornerRadius="999" Padding="10,4" FontSize="12" />
-                        <Button Click="PreviewPrivacy_Click" Content="Shield" CornerRadius="999" Padding="10,4" FontSize="12" />
-                        <Button Click="PreviewLight_Click" Content="Light" CornerRadius="999" Padding="10,4" FontSize="12" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
+            <!-- Right Content Area -->
+            <Border Grid.Column="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+                <ScrollViewer Padding="26,22,26,26">
+                    <Grid MaxWidth="560" HorizontalAlignment="Stretch">
 
-            <!-- CLIPBOARD & NOTES -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="14" Padding="18">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="Clipboard Board &amp; Floating Notes" FontSize="15" FontWeight="SemiBold" />
-                    <ToggleSwitch x:Name="ClipboardEnabledToggle" Header="Track clipboard history (event-driven, skips password managers)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="ClipboardOcrToggle" Header="On-device OCR text search for copied screenshots" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="ClipboardHelloToggle" Header="Lock Clipboard Board with Windows Hello" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="NotesHelloToggle" Header="Lock Floating Notes with Windows Hello" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <TextBox x:Name="NotesVaultBox" PlaceholderText="Notes Markdown folder (blank = AppData\Pillora\Notes)" Header="Notes Vault / Obsidian Folder" />
-                        <Button Grid.Column="1" VerticalAlignment="Bottom" Click="SaveVault_Click" Content="Save" CornerRadius="8" Padding="12,6" />
-                    </Grid>
-                </StackPanel>
-            </Border>
+                        <!-- ===== PAGE 1: APPEARANCE ===== -->
+                        <StackPanel x:Name="PageAppearance" Spacing="18">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Appearance" FontSize="22" FontWeight="Bold" />
+                                <TextBlock Text="Shape, finish, accent glow, and screen placement." FontSize="12.5" Opacity="0.65" />
+                            </StackPanel>
 
-            <!-- CALENDAR & TODAY -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="14" Padding="18">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="Today — Calendar &amp; Alerts" FontSize="15" FontWeight="SemiBold" />
-                    <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                        <TextBox x:Name="IcsUrlBox" PlaceholderText="Paste Google / Outlook / iCloud .ics URL or local file path" />
-                        <Button Grid.Column="1" Click="AddIcs_Click" Content="Add Feed" CornerRadius="8" Padding="12,6" />
-                    </Grid>
-                    <TextBlock x:Name="IcsCountText" Text="0 calendar feeds configured" FontSize="12" Opacity="0.68" />
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Click="SyncToday_Click" Content="Sync Now" CornerRadius="999" Padding="12,4" FontSize="12" />
-                        <Button Click="ClearIcs_Click" Content="Clear Feeds" CornerRadius="999" Padding="12,4" FontSize="12" />
-                    </StackPanel>
-                    <ToggleSwitch x:Name="MirrorNotifToggle" Header="Mirror Windows toast notifications in Today tab" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                </StackPanel>
-            </Border>
+                            <!-- Visual Notch Style Cards -->
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Notch Style" FontSize="12.5" FontWeight="SemiBold" Opacity="0.8" />
+                                <Grid ColumnSpacing="10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
 
-            <!-- LIVING LIGHT, DEVICES, UNDO & DESKTOPS -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="14" Padding="18">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="Living Light, Devices, Undo &amp; Spaces" FontSize="15" FontWeight="SemiBold" />
-                    <ToggleSwitch x:Name="LivingLightToggle" Header="Living Light edge-glow pulses (charging, wake, AirPods, Focus)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Living Light Edge Side" VerticalAlignment="Center" FontWeight="Medium" /><ComboBox x:Name="LivingLightEdgeCombo" Grid.Column="1" Width="135" SelectionChanged="LivingLightEdgeCombo_SelectionChanged"><ComboBoxItem Content="Both Edges" Tag="Both" /><ComboBoxItem Content="Left Edge" Tag="Left" /><ComboBoxItem Content="Right Edge" Tag="Right" /></ComboBox><Button Grid.Column="2" Click="TestLivingLight_Click" Content="Flash" CornerRadius="999" Padding="12,5" /></Grid>
-                    <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
-                        <StackPanel Spacing="10">
-                            <Grid><StackPanel><TextBlock Text="Sound-Sync Edge Lighting" FontWeight="SemiBold" /><TextBlock Text="Real-time stereo L/R edge glow synced to music &amp; system audio" FontSize="12" Opacity="0.68" /></StackPanel><ToggleSwitch x:Name="SoundSyncToggle" HorizontalAlignment="Right" VerticalAlignment="Center" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" /></Grid>
-                            <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Color Palette" VerticalAlignment="Center" /><ComboBox x:Name="SoundSyncColorCombo" Grid.Column="1" Width="155" SelectionChanged="SoundSyncColorCombo_SelectionChanged"><ComboBoxItem Content="Album Art" Tag="AlbumArt" /><ComboBoxItem Content="Aurora" Tag="Aurora" /><ComboBoxItem Content="Sunset" Tag="Sunset" /><ComboBoxItem Content="Neon" Tag="Neon" /></ComboBox></Grid>
-                            <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Edge Thickness" VerticalAlignment="Center" /><ComboBox x:Name="SoundSyncThicknessCombo" Grid.Column="1" Width="155" SelectionChanged="SoundSyncThicknessCombo_SelectionChanged"><ComboBoxItem Content="Slim" Tag="Slim" /><ComboBoxItem Content="Medium" Tag="Medium" /><ComboBoxItem Content="Bold" Tag="Bold" /></ComboBox></Grid>
-                            <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Glow Intensity" /><TextBlock x:Name="SyncIntensityLabel" Text="72%" FontSize="11.5" Opacity="0.65" /></StackPanel><Slider x:Name="SyncIntensitySlider" Grid.Column="1" Width="155" Minimum="10" Maximum="100" ValueChanged="SyncIntensitySlider_ValueChanged" /></Grid>
-                            <Grid ColumnSpacing="10"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Beat Sensitivity" /><TextBlock x:Name="SyncSensLabel" Text="1.45×" FontSize="11.5" Opacity="0.65" /></StackPanel><Slider x:Name="SyncSensSlider" Grid.Column="1" Width="155" Minimum="50" Maximum="250" ValueChanged="SyncSensSlider_ValueChanged" /></Grid>
+                                    <Button x:Name="StyleObsidianCard" Grid.Column="0" Click="StyleCard_Click" Tag="ObsidianDock" HorizontalAlignment="Stretch" Padding="0" CornerRadius="10" BorderThickness="1.5" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                                        <StackPanel Spacing="0" HorizontalAlignment="Stretch">
+                                            <Border Height="54" CornerRadius="9,9,0,0" Background="#FF181D27">
+                                                <Border Width="62" Height="16" CornerRadius="0,0,7,7" Background="#FF050507" HorizontalAlignment="Center" VerticalAlignment="Top">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Ellipse Width="4" Height="4" Fill="#FFFF6B57" />
+                                                        <Ellipse Width="4" Height="4" Fill="#FF34D399" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Border>
+                                            <StackPanel Padding="10,8" Spacing="1">
+                                                <TextBlock Text="Obsidian" FontSize="12.5" FontWeight="SemiBold" />
+                                                <TextBlock Text="Pure matte black" FontSize="11" Opacity="0.58" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button x:Name="StyleGlowCard" Grid.Column="1" Click="StyleCard_Click" Tag="PilloraPop" HorizontalAlignment="Stretch" Padding="0" CornerRadius="10" BorderThickness="1.5" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                                        <StackPanel Spacing="0" HorizontalAlignment="Stretch">
+                                            <Border Height="54" CornerRadius="9,9,0,0" Background="#FF141824">
+                                                <Border Width="62" Height="16" CornerRadius="0,0,7,7" Background="#FF111521" BorderBrush="#99FF6B57" BorderThickness="1,0,1,1" HorizontalAlignment="Center" VerticalAlignment="Top">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Ellipse Width="4" Height="4" Fill="#FFFF6B57" />
+                                                        <Rectangle Width="12" Height="3" RadiusX="1" RadiusY="1" Fill="#FFFBBF24" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Border>
+                                            <StackPanel Padding="10,8" Spacing="1">
+                                                <TextBlock Text="Glow" FontSize="12.5" FontWeight="SemiBold" />
+                                                <TextBlock Text="Ink + art aura" FontSize="11" Opacity="0.58" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button x:Name="StyleCrystalCard" Grid.Column="2" Click="StyleCard_Click" Tag="Crystal" HorizontalAlignment="Stretch" Padding="0" CornerRadius="10" BorderThickness="1.5" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                                        <StackPanel Spacing="0" HorizontalAlignment="Stretch">
+                                            <Border Height="54" CornerRadius="9,9,0,0" Background="#FFDDE5F0">
+                                                <Border Width="62" Height="16" CornerRadius="0,0,7,7" Background="#B3242D42" BorderBrush="#99FFFFFF" BorderThickness="1,0,1,1" HorizontalAlignment="Center" VerticalAlignment="Top">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Ellipse Width="4" Height="4" Fill="#FF38BDF8" />
+                                                        <Ellipse Width="4" Height="4" Fill="#FF34D399" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Border>
+                                            <StackPanel Padding="10,8" Spacing="1">
+                                                <TextBlock Text="Crystal" FontSize="12.5" FontWeight="SemiBold" />
+                                                <TextBlock Text="Frosted glass" FontSize="11" Opacity="0.58" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Accent Swatches -->
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="10">
+                                    <Grid>
+                                        <TextBlock Text="Accent Color" FontWeight="SemiBold" FontSize="13.5" />
+                                        <TextBlock x:Name="AccentActiveLabel" Text="Adaptive" FontSize="11.5" Opacity="0.6" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button x:Name="SwAdaptive" Click="AccentSwatch_Click" Tag="Adaptive" CornerRadius="7" Padding="10,6" BorderThickness="1.5" FontSize="11.5" Content="Adaptive" />
+                                        <Button x:Name="SwCoral" Click="AccentSwatch_Click" Tag="Coral" CornerRadius="7" Width="32" Height="32" Padding="0" BorderThickness="2" Background="#FFFF6B57" ToolTipService.ToolTip="Coral" />
+                                        <Button x:Name="SwMint" Click="AccentSwatch_Click" Tag="Mint" CornerRadius="7" Width="32" Height="32" Padding="0" BorderThickness="2" Background="#FF34D399" ToolTipService.ToolTip="Mint" />
+                                        <Button x:Name="SwSky" Click="AccentSwatch_Click" Tag="Sky" CornerRadius="7" Width="32" Height="32" Padding="0" BorderThickness="2" Background="#FF38BDF8" ToolTipService.ToolTip="Sky" />
+                                        <Button x:Name="SwAmber" Click="AccentSwatch_Click" Tag="Amber" CornerRadius="7" Width="32" Height="32" Padding="0" BorderThickness="2" Background="#FFFBBF24" ToolTipService.ToolTip="Amber" />
+                                        <Button x:Name="SwViolet" Click="AccentSwatch_Click" Tag="Violet" CornerRadius="7" Width="32" Height="32" Padding="0" BorderThickness="2" Background="#FFA78BFA" ToolTipService.ToolTip="Violet" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Layout & Placement -->
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="12">
+                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Dock Position" FontWeight="Medium" FontSize="13" /><TextBlock Text="Flush top-edge notch or floating capsule" FontSize="11.5" Opacity="0.6" /></StackPanel><ComboBox x:Name="PositionCombo" Grid.Column="1" Width="156" SelectionChanged="PositionCombo_SelectionChanged"><ComboBoxItem Content="Top Notch" Tag="TopDocked" /><ComboBoxItem Content="Floating Pill" Tag="Floating" /></ComboBox></Grid>
+                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Expanded Width" FontWeight="Medium" FontSize="13" /><TextBlock Text="Standard (548 px) or compact (468 px)" FontSize="11.5" Opacity="0.6" /></StackPanel><ComboBox x:Name="WidthCombo" Grid.Column="1" Width="156" SelectionChanged="WidthCombo_SelectionChanged"><ComboBoxItem Content="Standard" Tag="Standard" /><ComboBoxItem Content="Compact" Tag="Compact" /></ComboBox></Grid>
+                                    <Grid x:Name="TopGapRow" ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Top Gap" FontWeight="Medium" FontSize="13" /><TextBlock x:Name="TopGapLabel" Text="0 px (Floating mode)" FontSize="11.5" Opacity="0.6" /></StackPanel><Slider x:Name="TopGapSlider" Grid.Column="1" Width="156" Minimum="0" Maximum="24" StepFrequency="1" ValueChanged="TopGapSlider_ValueChanged" /></Grid>
+                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Monitor" FontWeight="Medium" FontSize="13" /><TextBlock Text="Display hosting the notch" FontSize="11.5" Opacity="0.6" /></StackPanel><ComboBox x:Name="MonitorCombo" Grid.Column="1" Width="156" SelectionChanged="MonitorCombo_SelectionChanged" /></Grid>
+                                    <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+                                        <StackPanel Spacing="2">
+                                            <ToggleSwitch x:Name="ArtworkGlowToggle" Header="Ambient album-art glow" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                            <ToggleSwitch x:Name="ReduceMotionToggle" Header="Reduce motion (disable springs and loops)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
-                    </Border>
-                    <ToggleSwitch x:Name="BleWatcherToggle" Header="Passive AirPods / Beats BLE battery watcher (0x004C)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="UndoToggle" Header="Undo / Recents (closed apps, renamed &amp; trashed files)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="DesktopsToggle" Header="Show Virtual Desktops / Spaces tab" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="ProtocolToggle" Header="Register pillora:// deep-link protocol (HKCU)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                </StackPanel>
-            </Border>
 
-            <!-- BEHAVIOR & PRIVACY -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="14" Padding="18">
-                <StackPanel Spacing="6">
-                    <TextBlock Text="Behavior &amp; Privacy" FontSize="15" FontWeight="SemiBold" />
-                    <ToggleSwitch x:Name="HoverExpandToggle" Header="Hover over closed notch to expand" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="DualPlayerToggle" Header="Show secondary media player row (Dual Player)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="HudPopupToggle" Header="Show Volume, Battery &amp; Caps Lock HUD popups" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="AutoHideFsToggle" Header="Auto-hide during full-screen games &amp; presentations" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="AutoPrivacyShareToggle" Header="Auto Privacy Shield when OBS is open" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="AutoPrivacyCamToggle" Header="Auto Privacy Shield when webcam is active" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="KeepAwakeToggle" Header="Keep screen awake during Focus Timer" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                    <ToggleSwitch x:Name="StartWithWinToggle" Header="Start PILLORA when Windows starts" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                </StackPanel>
-            </Border>
+                        <!-- ===== PAGE 2: LIGHTS & SOUND-SYNC ===== -->
+                        <StackPanel x:Name="PageLights" Visibility="Collapsed" Spacing="16">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Lights &amp; Sync" FontSize="22" FontWeight="Bold" />
+                                <TextBlock Text="Ambient screen-edge pulses and real-time stereo music lighting." FontSize="12.5" Opacity="0.65" />
+                            </StackPanel>
 
-            <!-- SHORTCUTS & LOCK SCREEN NOTE -->
-            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="14" Padding="18">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="Global Shortcuts &amp; Platform Notes" FontSize="15" FontWeight="SemiBold" />
-                    <Grid RowSpacing="5" ColumnSpacing="16">
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Ctrl + Alt + Space" FontFamily="Cascadia Mono, Consolas" FontSize="12" FontWeight="SemiBold" /><TextBlock Grid.Row="0" Grid.Column="1" Text="Expand or collapse pill" FontSize="12" Opacity="0.72" />
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Ctrl + Alt + V" FontFamily="Cascadia Mono, Consolas" FontSize="12" FontWeight="SemiBold" /><TextBlock Grid.Row="1" Grid.Column="1" Text="Open Clipboard History Board (OCR)" FontSize="12" Opacity="0.72" />
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Ctrl + Alt + N" FontFamily="Cascadia Mono, Consolas" FontSize="12" FontWeight="SemiBold" /><TextBlock Grid.Row="2" Grid.Column="1" Text="Open Floating Markdown Note" FontSize="12" Opacity="0.72" />
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Ctrl + Alt + Z" FontFamily="Cascadia Mono, Consolas" FontSize="12" FontWeight="SemiBold" /><TextBlock Grid.Row="3" Grid.Column="1" Text="Open Undo &amp; Recents tab" FontSize="12" Opacity="0.72" />
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Ctrl + Alt + F" FontFamily="Cascadia Mono, Consolas" FontSize="12" FontWeight="SemiBold" /><TextBlock Grid.Row="4" Grid.Column="1" Text="Start or pause Focus Timer" FontSize="12" Opacity="0.72" />
-                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Ctrl + Alt + P" FontFamily="Cascadia Mono, Consolas" FontSize="12" FontWeight="SemiBold" /><TextBlock Grid.Row="5" Grid.Column="1" Text="Toggle Privacy Shield (WDA_EXCLUDEFROMCAPTURE)" FontSize="12" Opacity="0.72" />
-                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Ctrl + Alt + ," FontFamily="Cascadia Mono, Consolas" FontSize="12" FontWeight="SemiBold" /><TextBlock Grid.Row="6" Grid.Column="1" Text="Open Preferences" FontSize="12" Opacity="0.72" />
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="12">
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="Sound-Sync Edge Lighting" FontSize="14.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="Reacts live to stereo L/R audio peaks via CoreAudio (no mic needed)" FontSize="11.5" Opacity="0.62" />
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="SoundSyncToggle" HorizontalAlignment="Right" VerticalAlignment="Center" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    </Grid>
+                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Color Palette" FontSize="13" VerticalAlignment="Center" /><ComboBox x:Name="SoundSyncColorCombo" Grid.Column="1" Width="160" SelectionChanged="SoundSyncColorCombo_SelectionChanged"><ComboBoxItem Content="Album Art" Tag="AlbumArt" /><ComboBoxItem Content="Aurora" Tag="Aurora" /><ComboBoxItem Content="Sunset" Tag="Sunset" /><ComboBoxItem Content="Neon" Tag="Neon" /></ComboBox></Grid>
+                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><TextBlock Text="Edge Thickness" FontSize="13" VerticalAlignment="Center" /><ComboBox x:Name="SoundSyncThicknessCombo" Grid.Column="1" Width="160" SelectionChanged="SoundSyncThicknessCombo_SelectionChanged"><ComboBoxItem Content="Slim (34 px)" Tag="Slim" /><ComboBoxItem Content="Medium (58 px)" Tag="Medium" /><ComboBoxItem Content="Bold (88 px)" Tag="Bold" /></ComboBox></Grid>
+                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Glow Intensity" FontSize="13" /><TextBlock x:Name="SyncIntensityLabel" Text="72%" FontSize="11.5" Opacity="0.6" /></StackPanel><Slider x:Name="SyncIntensitySlider" Grid.Column="1" Width="160" Minimum="10" Maximum="100" ValueChanged="SyncIntensitySlider_ValueChanged" /></Grid>
+                                    <Grid ColumnSpacing="12"><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><StackPanel><TextBlock Text="Beat Sensitivity" FontSize="13" /><TextBlock x:Name="SyncSensLabel" Text="1.45×" FontSize="11.5" Opacity="0.6" /></StackPanel><Slider x:Name="SyncSensSlider" Grid.Column="1" Width="160" Minimum="50" Maximum="250" ValueChanged="SyncSensSlider_ValueChanged" /></Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="12">
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="Living Light Pulses" FontSize="14.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="Short edge glow on charging, wake, AirPods, and Focus finish" FontSize="11.5" Opacity="0.62" />
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="LivingLightToggle" HorizontalAlignment="Right" VerticalAlignment="Center" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    </Grid>
+                                    <Grid ColumnSpacing="10">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock Text="Edge Side" FontSize="13" VerticalAlignment="Center" />
+                                        <ComboBox x:Name="LivingLightEdgeCombo" Grid.Column="1" Width="136" SelectionChanged="LivingLightEdgeCombo_SelectionChanged"><ComboBoxItem Content="Both Edges" Tag="Both" /><ComboBoxItem Content="Left Edge" Tag="Left" /><ComboBoxItem Content="Right Edge" Tag="Right" /></ComboBox>
+                                        <Button Grid.Column="2" Click="TestLivingLight_Click" Content="Flash Now" CornerRadius="7" Padding="14,6" FontSize="12" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ===== PAGE 3: SOUND EFFECTS ===== -->
+                        <StackPanel x:Name="PageSound" Visibility="Collapsed" Spacing="16">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Sound Effects" FontSize="22" FontWeight="Bold" />
+                                <TextBlock Text="Soft tactile 44.1 kHz cues synthesized locally, zero latency." FontSize="12.5" Opacity="0.65" />
+                            </StackPanel>
+
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="12">
+                                    <Grid>
+                                        <StackPanel>
+                                            <TextBlock Text="Enable Sound Effects" FontSize="14.5" FontWeight="SemiBold" />
+                                            <TextBlock Text="Master switch for all interface pops and chimes" FontSize="11.5" Opacity="0.62" />
+                                        </StackPanel>
+                                        <ToggleSwitch x:Name="SoundMasterToggle" HorizontalAlignment="Right" VerticalAlignment="Center" OnContent="On" OffContent="Off" Toggled="SoundMasterToggle_Toggled" />
+                                    </Grid>
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="Master Volume" FontSize="13" FontWeight="Medium" />
+                                            <TextBlock x:Name="SoundVolumeLabel" Text="55%" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Opacity="0.65" />
+                                        </StackPanel>
+                                        <Slider x:Name="SoundVolumeSlider" Grid.Column="1" Width="190" Minimum="0" Maximum="100" ValueChanged="SoundVolumeSlider_ValueChanged" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Categories" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                    <ToggleSwitch x:Name="SoundMorphToggle" Header="Expand, collapse, drop, and click ticks" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="SoundFocusToggle" Header="Focus timer start and complete chimes" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="SoundPrivacyToggle" Header="Privacy Shield on/off cues" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="SoundHudToggle" Header="Volume and Caps Lock HUD blips" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="Preview Soundboard" FontSize="13" FontWeight="SemiBold" />
+                                    <Grid ColumnSpacing="8" RowSpacing="8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                        <Button Grid.Row="0" Grid.Column="0" Click="PreviewExpand_Click" Content="Expand" HorizontalAlignment="Stretch" CornerRadius="7" Padding="10,8" FontSize="12" />
+                                        <Button Grid.Row="0" Grid.Column="1" Click="PreviewCollapse_Click" Content="Collapse" HorizontalAlignment="Stretch" CornerRadius="7" Padding="10,8" FontSize="12" />
+                                        <Button Grid.Row="0" Grid.Column="2" Click="PreviewTick_Click" Content="Tick" HorizontalAlignment="Stretch" CornerRadius="7" Padding="10,8" FontSize="12" />
+                                        <Button Grid.Row="1" Grid.Column="0" Click="PreviewFocusStart_Click" Content="Focus Start" HorizontalAlignment="Stretch" CornerRadius="7" Padding="10,8" FontSize="12" />
+                                        <Button Grid.Row="1" Grid.Column="1" Click="PreviewFocusDone_Click" Content="Focus Done" HorizontalAlignment="Stretch" CornerRadius="7" Padding="10,8" FontSize="12" />
+                                        <Button Grid.Row="1" Grid.Column="2" Click="PreviewPrivacy_Click" Content="Shield" HorizontalAlignment="Stretch" CornerRadius="7" Padding="10,8" FontSize="12" />
+                                        <Button Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Click="PreviewLight_Click" Content="Living Light Shimmer" HorizontalAlignment="Stretch" CornerRadius="7" Padding="10,8" FontSize="12" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ===== PAGE 4: MODULES ===== -->
+                        <StackPanel x:Name="PageModules" Visibility="Collapsed" Spacing="16">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Modules" FontSize="22" FontWeight="Bold" />
+                                <TextBlock Text="Clipboard, Notes, Calendar feeds, AirPods, Undo, and Spaces." FontSize="12.5" Opacity="0.65" />
+                            </StackPanel>
+
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Clipboard &amp; Notes" FontSize="14" FontWeight="SemiBold" />
+                                    <ToggleSwitch x:Name="ClipboardEnabledToggle" Header="Track clipboard history (skips password managers)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="ClipboardOcrToggle" Header="On-device OCR search for copied screenshots" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="ClipboardHelloToggle" Header="Lock Clipboard with Windows Hello" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="NotesHelloToggle" Header="Lock Floating Notes with Windows Hello" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <Grid ColumnSpacing="8" Padding="0,4,0,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBox x:Name="NotesVaultBox" Header="Notes Markdown / Obsidian Folder" PlaceholderText="Leave blank for AppData\Pillora\Notes" CornerRadius="7" />
+                                        <Button Grid.Column="1" VerticalAlignment="Bottom" Click="SaveVault_Click" Content="Save" CornerRadius="7" Padding="14,7" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="Today &amp; Calendar Feeds" FontSize="14" FontWeight="SemiBold" />
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBox x:Name="IcsUrlBox" PlaceholderText="Paste Google, Outlook, or iCloud .ics URL" CornerRadius="7" />
+                                        <Button Grid.Column="1" Click="AddIcs_Click" Content="Add Feed" CornerRadius="7" Padding="12,7" />
+                                    </Grid>
+                                    <Grid>
+                                        <TextBlock x:Name="IcsCountText" Text="0 calendar feeds configured" FontSize="12" Opacity="0.65" VerticalAlignment="Center" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                                            <Button Click="SyncToday_Click" Content="Sync Now" CornerRadius="7" Padding="10,4" FontSize="12" />
+                                            <Button Click="ClearIcs_Click" Content="Clear" CornerRadius="7" Padding="10,4" FontSize="12" />
+                                        </StackPanel>
+                                    </Grid>
+                                    <ToggleSwitch x:Name="MirrorNotifToggle" Header="Mirror Windows toast notifications in Today tab" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="System Integrations" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                    <ToggleSwitch x:Name="BleWatcherToggle" Header="Passive AirPods / Beats BLE battery watcher (0x004C)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="UndoToggle" Header="Undo / Recents (closed apps and trashed files)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="DesktopsToggle" Header="Show Virtual Desktops / Spaces tab" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="ProtocolToggle" Header="Register pillora:// deep-link protocol" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- ===== PAGE 5: GENERAL ===== -->
+                        <StackPanel x:Name="PageGeneral" Visibility="Collapsed" Spacing="16">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="General" FontSize="22" FontWeight="Bold" />
+                                <TextBlock Text="Interaction, privacy shield, shortcuts, and startup." FontSize="12.5" Opacity="0.65" />
+                            </StackPanel>
+
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Behavior &amp; Privacy" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                    <ToggleSwitch x:Name="HoverExpandToggle" Header="Hover over closed notch to expand" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="DualPlayerToggle" Header="Show second media player row (Dual Player)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="HudPopupToggle" Header="Show Volume, Battery, and Caps Lock HUD popups" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="AutoHideFsToggle" Header="Auto-hide in full-screen games and presentations" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="AutoPrivacyShareToggle" Header="Auto Privacy Shield when OBS is running" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="AutoPrivacyCamToggle" Header="Auto Privacy Shield when webcam is active" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="KeepAwakeToggle" Header="Keep screen awake during Focus Timer" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                    <ToggleSwitch x:Name="StartWithWinToggle" Header="Start PILLORA with Windows" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="9">
+                                    <TextBlock Text="Global Shortcuts" FontSize="14" FontWeight="SemiBold" />
+                                    <Grid RowSpacing="8" ColumnSpacing="14">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="154" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                        <Border Grid.Row="0" HorizontalAlignment="Left" CornerRadius="5" Padding="7,2" Background="#1EFFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1"><TextBlock Text="Ctrl + Alt + Space" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" /></Border><TextBlock Grid.Row="0" Grid.Column="1" Text="Expand or collapse notch" FontSize="12" VerticalAlignment="Center" Opacity="0.8" />
+                                        <Border Grid.Row="1" HorizontalAlignment="Left" CornerRadius="5" Padding="7,2" Background="#1EFFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1"><TextBlock Text="Ctrl + Alt + V" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" /></Border><TextBlock Grid.Row="1" Grid.Column="1" Text="Clipboard History (OCR)" FontSize="12" VerticalAlignment="Center" Opacity="0.8" />
+                                        <Border Grid.Row="2" HorizontalAlignment="Left" CornerRadius="5" Padding="7,2" Background="#1EFFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1"><TextBlock Text="Ctrl + Alt + N" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" /></Border><TextBlock Grid.Row="2" Grid.Column="1" Text="Floating Markdown Note" FontSize="12" VerticalAlignment="Center" Opacity="0.8" />
+                                        <Border Grid.Row="3" HorizontalAlignment="Left" CornerRadius="5" Padding="7,2" Background="#1EFFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1"><TextBlock Text="Ctrl + Alt + Z" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" /></Border><TextBlock Grid.Row="3" Grid.Column="1" Text="Undo and Recents" FontSize="12" VerticalAlignment="Center" Opacity="0.8" />
+                                        <Border Grid.Row="4" HorizontalAlignment="Left" CornerRadius="5" Padding="7,2" Background="#1EFFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1"><TextBlock Text="Ctrl + Alt + F" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" /></Border><TextBlock Grid.Row="4" Grid.Column="1" Text="Start or pause Focus Timer" FontSize="12" VerticalAlignment="Center" Opacity="0.8" />
+                                        <Border Grid.Row="5" HorizontalAlignment="Left" CornerRadius="5" Padding="7,2" Background="#1EFFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1"><TextBlock Text="Ctrl + Alt + P" FontFamily="Cascadia Mono, Consolas" FontSize="11.5" /></Border><TextBlock Grid.Row="5" Grid.Column="1" Text="Privacy Shield (hide from capture)" FontSize="12" VerticalAlignment="Center" Opacity="0.8" />
+                                        <Border Grid.Row="6" HorizontalAlignment="Left" CornerRadius="5" Padding="7,2" Background="#1EFFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1"><TextBlock Text="Ctrl + Alt + ," FontFamily="Cascadia Mono, Consolas" FontSize="11.5" /></Border><TextBlock Grid.Row="6" Grid.Column="1" Text="Open Preferences" FontSize="12" VerticalAlignment="Center" Opacity="0.8" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Lock Screen note: Windows runs the Lock Screen on an isolated Secure Desktop, so custom overlays cannot draw there. Native GSMTC media controls still appear, and PILLORA flashes Living Light when you wake back up." FontSize="11.5" Opacity="0.65" TextWrapping="Wrap" />
+                                    <Grid Padding="0,4,0,0">
+                                        <TextBlock x:Name="SettingsPathText" FontSize="11" FontFamily="Cascadia Mono, Consolas" Opacity="0.55" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        <Button HorizontalAlignment="Right" Click="ResetDefaults_Click" Content="Reset Defaults" CornerRadius="7" Padding="12,5" FontSize="12" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
                     </Grid>
-                    <TextBlock Text="Lock Screen note: Windows isolates the Lock Screen on the Secure Desktop for anti-spoofing security, so custom floating overlays cannot draw there. Windows natively renders GSMTC media controls on the Lock Screen, and PILLORA welcomes you back with Living Light on wake." FontSize="11.5" Opacity="0.62" TextWrapping="Wrap" />
-                    <Grid Padding="0,4,0,0">
-                        <TextBlock x:Name="SettingsPathText" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Opacity="0.58" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                        <Button HorizontalAlignment="Right" Click="ResetDefaults_Click" Content="Reset Defaults" CornerRadius="999" Padding="12,4" FontSize="12" />
-                    </Grid>
-                </StackPanel>
+                </ScrollViewer>
             </Border>
-        </StackPanel>
-    </ScrollViewer>
+        </Grid>
+    </Grid>
 </Window>
