@@ -1,4 +1,4 @@
-using System.Numerics;
+﻿using System.Numerics;
 using System.Runtime.InteropServices;
 using Microsoft.UI;
 using Microsoft.UI.Composition;
@@ -416,7 +416,7 @@ public sealed partial class PillWindow : Window
         LeftFlare.Visibility = flareVis;
         RightFlare.Visibility = flareVis;
 
-        double bottomRadius = _isExpanded ? 26 : (_isDragSplit ? 22 : 16);
+        double bottomRadius = _isExpanded ? 22 : (_isDragSplit ? 18 : 14);
         var notchCorners = isDocked
             ? new CornerRadius(0, 0, bottomRadius, bottomRadius)
             : new CornerRadius(_isExpanded ? 24 : 999);
@@ -723,18 +723,18 @@ public sealed partial class PillWindow : Window
             row.Children.Add(info);
             if (!string.IsNullOrEmpty(ev.JoinUrl))
             {
-                var joinBtn = new Button { Content = string.IsNullOrEmpty(ev.Platform) ? "Join" : ev.Platform, CornerRadius = new CornerRadius(999), Padding = new Thickness(11, 3, 11, 3), FontSize = 11, Background = new SolidColorBrush(Color.FromArgb(255, 52, 211, 153)), Foreground = new SolidColorBrush(Color.FromArgb(255, 5, 46, 22)), BorderThickness = new Thickness(0) };
+                var joinBtn = new Button { Content = string.IsNullOrEmpty(ev.Platform) ? "Join" : ev.Platform, CornerRadius = new CornerRadius(6), Padding = new Thickness(11, 3, 11, 3), FontSize = 11, Background = new SolidColorBrush(Color.FromArgb(255, 52, 211, 153)), Foreground = new SolidColorBrush(Color.FromArgb(255, 5, 46, 22)), BorderThickness = new Thickness(0) };
                 var url = ev.JoinUrl; joinBtn.Click += (_, _) => TodayService.OpenJoinUrl(url);
                 Grid.SetColumn(joinBtn, 1); row.Children.Add(joinBtn);
             }
-            TodayItemsPanel.Children.Add(new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 6, 10, 6), Background = new SolidColorBrush(Color.FromArgb(26, 255, 255, 255)), Child = row });
+            TodayItemsPanel.Children.Add(new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 6, 10, 6), Background = new SolidColorBrush(Color.FromArgb(26, 255, 255, 255)), Child = row });
         }
 
         foreach (var al in _today.RecentAlerts.Take(3))
         {
             TodayItemsPanel.Children.Add(new Border
             {
-                CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 5, 10, 5),
+                CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 5, 10, 5),
                 Background = new SolidColorBrush(Color.FromArgb(18, 56, 189, 248)),
                 Child = new TextBlock { Text = $"{al.AppName}: {al.Title} {al.Body}".Trim(), FontSize = 11.5, Foreground = new SolidColorBrush(Color.FromArgb(225, 255, 255, 255)), TextTrimming = TextTrimming.CharacterEllipsis }
             });
@@ -772,15 +772,15 @@ public sealed partial class PillWindow : Window
             g.Children.Add(text);
 
             var btns = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-            var openB = new Button { Content = "Open", CornerRadius = new CornerRadius(999), Padding = new Thickness(8, 2, 8, 2), FontSize = 10.5, Background = new SolidColorBrush(Color.FromArgb(36, 255, 255, 255)), Foreground = new SolidColorBrush(Colors.White), BorderThickness = new Thickness(0) };
+            var openB = new Button { Content = "Open", CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 2, 8, 2), FontSize = 10.5, Background = new SolidColorBrush(Color.FromArgb(36, 255, 255, 255)), Foreground = new SolidColorBrush(Colors.White), BorderThickness = new Thickness(0) };
             openB.Click += (_, _) => ShelfService.OpenItem(item);
-            var dropB = new Button { Content = "Drop", CornerRadius = new CornerRadius(999), Padding = new Thickness(8, 2, 8, 2), FontSize = 10.5, Background = new SolidColorBrush(Color.FromArgb(65, 255, 107, 87)), Foreground = new SolidColorBrush(Colors.White), BorderThickness = new Thickness(0) };
+            var dropB = new Button { Content = "Drop", CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 2, 8, 2), FontSize = 10.5, Background = new SolidColorBrush(Color.FromArgb(65, 255, 107, 87)), Foreground = new SolidColorBrush(Colors.White), BorderThickness = new Thickness(0) };
             dropB.Click += (_, _) => StageDropFile(File.Exists(item.StoredPath) ? item.StoredPath : item.OriginalPath);
-            var rmB = new Button { Content = "✕", CornerRadius = new CornerRadius(999), Padding = new Thickness(7, 2, 7, 2), FontSize = 10.5, Background = new SolidColorBrush(Color.FromArgb(24, 255, 255, 255)), Foreground = new SolidColorBrush(Colors.White), BorderThickness = new Thickness(0) };
+            var rmB = new Button { Content = "✕", CornerRadius = new CornerRadius(6), Padding = new Thickness(7, 2, 7, 2), FontSize = 10.5, Background = new SolidColorBrush(Color.FromArgb(24, 255, 255, 255)), Foreground = new SolidColorBrush(Colors.White), BorderThickness = new Thickness(0) };
             rmB.Click += (_, _) => _shelf.Remove(item.Id);
             btns.Children.Add(openB); btns.Children.Add(dropB); btns.Children.Add(rmB);
             Grid.SetColumn(btns, 1); g.Children.Add(btns);
-            ShelfItemsPanel.Children.Add(new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 6, 10, 6), Background = new SolidColorBrush(Color.FromArgb(26, 255, 255, 255)), Child = g });
+            ShelfItemsPanel.Children.Add(new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 6, 10, 6), Background = new SolidColorBrush(Color.FromArgb(26, 255, 255, 255)), Child = g });
         }
     }
 
@@ -843,7 +843,7 @@ public sealed partial class PillWindow : Window
             var g = new Grid();
             g.Children.Add(new TextBlock { Text = d.Name, FontSize = 12, Foreground = new SolidColorBrush(Colors.White), TextTrimming = TextTrimming.CharacterEllipsis });
             g.Children.Add(new TextBlock { Text = d.BatteryPercent >= 0 ? $"{d.BatteryPercent}%" : (d.IsConnected ? "Connected" : ""), FontSize = 12, FontFamily = new FontFamily("Cascadia Mono, Consolas"), Foreground = new SolidColorBrush(Color.FromArgb(255, 52, 211, 153)), HorizontalAlignment = HorizontalAlignment.Right });
-            DevicesListPanel.Children.Add(new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 6, 10, 6), Background = new SolidColorBrush(Color.FromArgb(24, 255, 255, 255)), Child = g });
+            DevicesListPanel.Children.Add(new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 6, 10, 6), Background = new SolidColorBrush(Color.FromArgb(24, 255, 255, 255)), Child = g });
         }
     }
 
@@ -862,10 +862,10 @@ public sealed partial class PillWindow : Window
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var label = item.Kind == UndoItemKind.ClosedApp ? $"Quit: {item.Title}" : (item.Kind == UndoItemKind.Trashed ? $"Trashed: {item.Title}" : item.Title);
             g.Children.Add(new TextBlock { Text = label, FontSize = 12, Foreground = new SolidColorBrush(Colors.White), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
-            var act = new Button { Content = item.Kind == UndoItemKind.ClosedApp ? "Reopen" : "Put back", CornerRadius = new CornerRadius(999), Padding = new Thickness(10, 2, 10, 2), FontSize = 11, Background = new SolidColorBrush(Color.FromArgb(255, 167, 139, 250)), Foreground = new SolidColorBrush(Color.FromArgb(255, 30, 27, 75)), BorderThickness = new Thickness(0) };
+            var act = new Button { Content = item.Kind == UndoItemKind.ClosedApp ? "Reopen" : "Put back", CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 2, 10, 2), FontSize = 11, Background = new SolidColorBrush(Color.FromArgb(255, 167, 139, 250)), Foreground = new SolidColorBrush(Color.FromArgb(255, 30, 27, 75)), BorderThickness = new Thickness(0) };
             act.Click += (_, _) => { _undo.Restore(item, out var msg); _sound.Play(PilloraSound.Tick); ShowHud("\uE7A7", msg, null, Color.FromArgb(255, 167, 139, 250)); RefreshUndoTab(); };
             Grid.SetColumn(act, 1); g.Children.Add(act);
-            UndoItemsPanel.Children.Add(new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 5, 10, 5), Background = new SolidColorBrush(Color.FromArgb(24, 255, 255, 255)), Child = g });
+            UndoItemsPanel.Children.Add(new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 5, 10, 5), Background = new SolidColorBrush(Color.FromArgb(24, 255, 255, 255)), Child = g });
         }
     }
 
