@@ -1,0 +1,65 @@
+<Window
+    x:Class="Pillora.UI.NoteWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="PILLORA Floating Note">
+
+    <Window.SystemBackdrop>
+        <DesktopAcrylicBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid ColumnSpacing="0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="178" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Sidebar -->
+        <Grid Grid.Column="0" Background="#16FFFFFF" Padding="10,12,10,10" RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Button Grid.Row="0" Click="NewNote_Click" Content="+ New Note" HorizontalAlignment="Stretch" CornerRadius="10" />
+            <ListView x:Name="NotesList" Grid.Row="1" SelectionChanged="NotesList_SelectionChanged" />
+            <Button Grid.Row="2" Click="OpenVault_Click" Content="Open Folder" HorizontalAlignment="Stretch" CornerRadius="10" FontSize="12" />
+        </Grid>
+
+        <!-- Editor -->
+        <Grid Grid.Column="1" Padding="16,12,16,12" RowSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0">
+                <TextBlock x:Name="NoteTitleText" Text="Note" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+                    <Button Click="PasteImage_Click" Content="Paste Image" CornerRadius="999" Padding="10,3" FontSize="11.5" />
+                    <Button Click="DeleteNote_Click" Content="Delete" CornerRadius="999" Padding="10,3" FontSize="11.5" />
+                </StackPanel>
+            </Grid>
+            <TextBox x:Name="EditorBox"
+                     Grid.Row="1"
+                     AcceptsReturn="True"
+                     TextWrapping="Wrap"
+                     FontSize="13.5"
+                     CornerRadius="10"
+                     TextChanged="EditorBox_TextChanged" />
+            <Grid Grid.Row="2">
+                <TextBlock x:Name="SaveStatusText" Text="Markdown saved locally · Ctrl+Alt+N" FontSize="11" Opacity="0.62" VerticalAlignment="Center" />
+                <TextBlock x:Name="CharCountText" HorizontalAlignment="Right" FontSize="11" FontFamily="Cascadia Mono, Consolas" Opacity="0.62" VerticalAlignment="Center" />
+            </Grid>
+        </Grid>
+
+        <!-- Windows Hello Lock Overlay -->
+        <Grid x:Name="LockOverlay" Grid.ColumnSpan="2" Visibility="Collapsed" Background="#EE111520">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                <FontIcon Glyph="&#xE72E;" FontSize="30" Foreground="#FFA78BFA" HorizontalAlignment="Center" />
+                <TextBlock Text="Notes Locked with Windows Hello" FontSize="15" FontWeight="SemiBold" Foreground="White" HorizontalAlignment="Center" />
+                <Button Click="Unlock_Click" Content="Unlock" CornerRadius="999" Padding="18,7" HorizontalAlignment="Center" Background="#FFA78BFA" Foreground="#FF1E1B4B" FontWeight="SemiBold" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

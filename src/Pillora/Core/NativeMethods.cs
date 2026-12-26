@@ -33,6 +33,7 @@ internal static class NativeMethods
     public const uint WM_DISPLAYCHANGE = 0x007E;
     public const uint WM_DPICHANGED = 0x02E0;
     public const uint WM_HOTKEY = 0x0312;
+    public const uint WM_CLIPBOARDUPDATE = 0x031D;
     public const uint WM_LBUTTONUP = 0x0202;
     public const uint WM_RBUTTONUP = 0x0205;
     public const uint WM_CONTEXTMENU = 0x007B;

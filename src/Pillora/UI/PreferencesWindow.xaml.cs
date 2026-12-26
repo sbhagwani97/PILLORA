@@ -24,9 +24,8 @@ public sealed partial class PreferencesWindow : Window
         _pillWindow = pillWindow;
 
         var hwnd = WindowNative.GetWindowHandle(this);
-        var winId = Win32Interop.GetWindowIdFromWindow(hwnd);
-        var appWin = AppWindow.GetFromWindowId(winId);
-        appWin.Resize(new SizeInt32(720, 760));
+        var appWin = AppWindow.GetFromWindowId(Win32Interop.GetWindowIdFromWindow(hwnd));
+        appWin.Resize(new SizeInt32(740, 820));
 
         var icoPath = Path.Combine(AppContext.BaseDirectory, "Assets", "pillora.ico");
         if (File.Exists(icoPath)) appWin.SetIcon(icoPath);
@@ -47,20 +46,12 @@ public sealed partial class PreferencesWindow : Window
                 bool primary = (info.dwFlags & 1) != 0;
                 int w = info.rcMonitor.Right - info.rcMonitor.Left;
                 int h = info.rcMonitor.Bottom - info.rcMonitor.Top;
-                MonitorCombo.Items.Add(new ComboBoxItem
-                {
-                    Content = primary ? $"Primary ({w}×{h})" : $"Display {idx + 1} ({w}×{h})",
-                    Tag = idx
-                });
+                MonitorCombo.Items.Add(new ComboBoxItem { Content = primary ? $"Primary ({w}×{h})" : $"Display {idx + 1} ({w}×{h})", Tag = idx });
                 idx++;
             }
             return true;
         }, IntPtr.Zero);
-
-        if (MonitorCombo.Items.Count == 0)
-        {
-            MonitorCombo.Items.Add(new ComboBoxItem { Content = "Primary", Tag = 0 });
-        }
+        if (MonitorCombo.Items.Count == 0) MonitorCombo.Items.Add(new ComboBoxItem { Content = "Primary", Tag = 0 });
     }
 
     private void LoadFromSettings()
@@ -77,7 +68,6 @@ public sealed partial class PreferencesWindow : Window
 
         TopGapSlider.Value = s.FloatingTopGapPx;
         TopGapLabel.Text = $"{(int)s.FloatingTopGapPx} px below top edge";
-
         ArtworkGlowToggle.IsOn = s.ShowMediaArtworkGlow;
         ReduceMotionToggle.IsOn = s.ReduceMotion;
 
@@ -89,7 +79,20 @@ public sealed partial class PreferencesWindow : Window
         SoundPrivacyToggle.IsOn = s.SoundPrivacy;
         SoundHudToggle.IsOn = s.SoundHudBlips;
 
+        ClipboardEnabledToggle.IsOn = s.ClipboardEnabled;
+        ClipboardOcrToggle.IsOn = s.ClipboardOcrEnabled;
+        ClipboardHelloToggle.IsOn = s.ClipboardRequireHello;
+        NotesHelloToggle.IsOn = s.NotesRequireHello;
+        NotesVaultBox.Text = s.NotesVaultFolder;
+
+        IcsCountText.Text = $"{s.CalendarIcsUrls.Count} calendar feed(s) configured";
+        MirrorNotifToggle.IsOn = s.MirrorNotifications;
+
         LivingLightToggle.IsOn = s.LivingLightEnabled;
+        BleWatcherToggle.IsOn = s.BluetoothBleWatcherEnabled;
+        UndoToggle.IsOn = s.UndoEnabled;
+        DesktopsToggle.IsOn = s.DesktopsTabEnabled;
+        ProtocolToggle.IsOn = s.RegisterUrlProtocol;
 
         DualPlayerToggle.IsOn = s.ShowDualPlayer;
         HudPopupToggle.IsOn = s.ShowHudPopups;
@@ -106,95 +109,28 @@ public sealed partial class PreferencesWindow : Window
     private static void SelectByTag(ComboBox cb, string tag)
     {
         for (int i = 0; i < cb.Items.Count; i++)
-        {
-            if (cb.Items[i] is ComboBoxItem item && item.Tag?.ToString() == tag)
-            {
-                cb.SelectedIndex = i;
-                return;
-            }
-        }
+            if (cb.Items[i] is ComboBoxItem item && item.Tag?.ToString() == tag) { cb.SelectedIndex = i; return; }
         if (cb.Items.Count > 0) cb.SelectedIndex = 0;
     }
 
     private void ThemeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loading || ThemeCombo.SelectedItem is not ComboBoxItem item) return;
-        if (Enum.TryParse<PillPersona>(item.Tag?.ToString(), out var persona))
-        {
-            _settings.Update(s => s.Theme = persona);
-            _sound.Play(PilloraSound.Tick);
-        }
-    }
-
+    { if (!_loading && ThemeCombo.SelectedItem is ComboBoxItem i && Enum.TryParse<PillPersona>(i.Tag?.ToString(), out var v)) { _settings.Update(s => s.Theme = v); _sound.Play(PilloraSound.Tick); } }
     private void AccentCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loading || AccentCombo.SelectedItem is not ComboBoxItem item) return;
-        if (Enum.TryParse<AccentMode>(item.Tag?.ToString(), out var accent))
-        {
-            _settings.Update(s => s.Accent = accent);
-            _sound.Play(PilloraSound.Tick);
-        }
-    }
-
+    { if (!_loading && AccentCombo.SelectedItem is ComboBoxItem i && Enum.TryParse<AccentMode>(i.Tag?.ToString(), out var v)) { _settings.Update(s => s.Accent = v); _sound.Play(PilloraSound.Tick); } }
     private void PositionCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loading || PositionCombo.SelectedItem is not ComboBoxItem item) return;
-        if (Enum.TryParse<DockPosition>(item.Tag?.ToString(), out var pos))
-        {
-            _settings.Update(s => s.Position = pos);
-            _sound.Play(PilloraSound.Tick);
-        }
-    }
-
+    { if (!_loading && PositionCombo.SelectedItem is ComboBoxItem i && Enum.TryParse<DockPosition>(i.Tag?.ToString(), out var v)) { _settings.Update(s => s.Position = v); _sound.Play(PilloraSound.Tick); } }
     private void WidthCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loading || WidthCombo.SelectedItem is not ComboBoxItem item) return;
-        if (Enum.TryParse<PillWidthMode>(item.Tag?.ToString(), out var wm))
-        {
-            _settings.Update(s => s.WidthMode = wm);
-            _sound.Play(PilloraSound.Tick);
-        }
-    }
-
+    { if (!_loading && WidthCombo.SelectedItem is ComboBoxItem i && Enum.TryParse<PillWidthMode>(i.Tag?.ToString(), out var v)) { _settings.Update(s => s.WidthMode = v); _sound.Play(PilloraSound.Tick); } }
     private void LivingLightEdgeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loading || LivingLightEdgeCombo.SelectedItem is not ComboBoxItem item) return;
-        if (Enum.TryParse<LivingLightEdge>(item.Tag?.ToString(), out var edge))
-        {
-            _settings.Update(s => s.LivingLightEdge = edge);
-            _sound.Play(PilloraSound.Tick);
-        }
-    }
-
+    { if (!_loading && LivingLightEdgeCombo.SelectedItem is ComboBoxItem i && Enum.TryParse<LivingLightEdge>(i.Tag?.ToString(), out var v)) { _settings.Update(s => s.LivingLightEdge = v); _sound.Play(PilloraSound.Tick); } }
     private void MonitorCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (_loading || MonitorCombo.SelectedIndex < 0) return;
-        _settings.Update(s => s.MonitorIndex = MonitorCombo.SelectedIndex);
-    }
-
+    { if (!_loading && MonitorCombo.SelectedIndex >= 0) _settings.Update(s => s.MonitorIndex = MonitorCombo.SelectedIndex); }
     private void TopGapSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
-    {
-        if (_loading) return;
-        int px = (int)Math.Round(e.NewValue);
-        TopGapLabel.Text = $"{px} px below top edge";
-        _settings.Update(s => s.FloatingTopGapPx = px);
-    }
-
+    { if (_loading) return; int px = (int)Math.Round(e.NewValue); TopGapLabel.Text = $"{px} px below top edge"; _settings.Update(s => s.FloatingTopGapPx = px); }
     private void SoundMasterToggle_Toggled(object sender, RoutedEventArgs e)
-    {
-        if (_loading) return;
-        bool on = SoundMasterToggle.IsOn;
-        _settings.Update(s => s.SoundEnabled = on);
-        if (on) _sound.Preview(PilloraSound.Expand);
-    }
-
+    { if (_loading) return; _settings.Update(s => s.SoundEnabled = SoundMasterToggle.IsOn); if (SoundMasterToggle.IsOn) _sound.Preview(PilloraSound.Expand); }
     private void SoundVolumeSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
-    {
-        if (_loading) return;
-        int pct = (int)Math.Round(e.NewValue);
-        SoundVolumeLabel.Text = $"{pct}%";
-        _settings.Update(s => s.SoundVolume = pct / 100.0);
-    }
+    { if (_loading) return; int pct = (int)Math.Round(e.NewValue); SoundVolumeLabel.Text = $"{pct}%"; _settings.Update(s => s.SoundVolume = pct / 100.0); }
 
     private void AnyToggle_Changed(object sender, RoutedEventArgs e)
     {
@@ -207,7 +143,16 @@ public sealed partial class PreferencesWindow : Window
             s.SoundFocusChimes = SoundFocusToggle.IsOn;
             s.SoundPrivacy = SoundPrivacyToggle.IsOn;
             s.SoundHudBlips = SoundHudToggle.IsOn;
+            s.ClipboardEnabled = ClipboardEnabledToggle.IsOn;
+            s.ClipboardOcrEnabled = ClipboardOcrToggle.IsOn;
+            s.ClipboardRequireHello = ClipboardHelloToggle.IsOn;
+            s.NotesRequireHello = NotesHelloToggle.IsOn;
+            s.MirrorNotifications = MirrorNotifToggle.IsOn;
             s.LivingLightEnabled = LivingLightToggle.IsOn;
+            s.BluetoothBleWatcherEnabled = BleWatcherToggle.IsOn;
+            s.UndoEnabled = UndoToggle.IsOn;
+            s.DesktopsTabEnabled = DesktopsToggle.IsOn;
+            s.RegisterUrlProtocol = ProtocolToggle.IsOn;
             s.ShowDualPlayer = DualPlayerToggle.IsOn;
             s.ShowHudPopups = HudPopupToggle.IsOn;
             s.AutoHideFullscreen = AutoHideFsToggle.IsOn;
@@ -219,6 +164,36 @@ public sealed partial class PreferencesWindow : Window
         _sound.Play(PilloraSound.Tick);
     }
 
+    private void SaveVault_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.Update(s => s.NotesVaultFolder = (NotesVaultBox.Text ?? "").Trim());
+        _sound.Play(PilloraSound.Tick);
+    }
+
+    private async void AddIcs_Click(object sender, RoutedEventArgs e)
+    {
+        var url = (IcsUrlBox.Text ?? "").Trim();
+        if (string.IsNullOrEmpty(url)) return;
+        _settings.Update(s => { if (!s.CalendarIcsUrls.Contains(url)) s.CalendarIcsUrls.Add(url); });
+        IcsUrlBox.Text = "";
+        IcsCountText.Text = $"{_settings.Current.CalendarIcsUrls.Count} calendar feed(s) configured";
+        _sound.Play(PilloraSound.Tick);
+        if (_pillWindow is not null) await _pillWindow.Today.RefreshAllAsync();
+    }
+
+    private async void SyncToday_Click(object sender, RoutedEventArgs e)
+    {
+        _sound.Play(PilloraSound.Tick);
+        if (_pillWindow is not null) await _pillWindow.Today.RefreshAllAsync();
+    }
+
+    private void ClearIcs_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.Update(s => s.CalendarIcsUrls.Clear());
+        IcsCountText.Text = "0 calendar feeds configured";
+        _sound.Play(PilloraSound.Collapse);
+    }
+
     private void PreviewExpand_Click(object sender, RoutedEventArgs e) => _sound.Preview(PilloraSound.Expand);
     private void PreviewCollapse_Click(object sender, RoutedEventArgs e) => _sound.Preview(PilloraSound.Collapse);
     private void PreviewTick_Click(object sender, RoutedEventArgs e) => _sound.Preview(PilloraSound.Tick);
@@ -227,6 +202,7 @@ public sealed partial class PreferencesWindow : Window
     private void PreviewPrivacy_Click(object sender, RoutedEventArgs e) => _sound.Preview(PilloraSound.PrivacyOn);
     private void PreviewLight_Click(object sender, RoutedEventArgs e) => _sound.Preview(PilloraSound.LivingLight);
     private void TestLivingLight_Click(object sender, RoutedEventArgs e) => _pillWindow?.FlashLivingLight();
+    private void OpenTour_Click(object sender, RoutedEventArgs e) => (Application.Current as App)?.OpenTour();
 
     private void ResetDefaults_Click(object sender, RoutedEventArgs e)
     {

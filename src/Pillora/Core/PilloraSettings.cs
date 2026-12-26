@@ -78,5 +78,29 @@ public sealed class PilloraSettings
     public int DefaultFocusMinutes { get; set; } = 25;
     public string PinnedFocusTask { get; set; } = "Deep work";
 
-    public PilloraSettings Clone() => (PilloraSettings)MemberwiseClone();
+    // Phase 2: Clipboard, Notes, Devices, Today
+    public bool ClipboardEnabled { get; set; } = true;
+    public int ClipboardRetentionDays { get; set; } = 7; // 1 or 7
+    public bool ClipboardOcrEnabled { get; set; } = true;
+    public bool ClipboardRequireHello { get; set; } = false;
+    public bool NotesRequireHello { get; set; } = false;
+    public string NotesVaultFolder { get; set; } = ""; // empty = %APPDATA%\Pillora\Notes
+    public bool BluetoothBleWatcherEnabled { get; set; } = true;
+    public List<string> CalendarIcsUrls { get; set; } = new();
+    public bool MirrorNotifications { get; set; } = true;
+
+    // Phase 3: Drop, Undo, Virtual Desktops, Tour, Protocol
+    public bool DropEnableLocalSend { get; set; } = true;
+    public bool UndoEnabled { get; set; } = true;
+    public int UndoRetentionDays { get; set; } = 1; // 1 or 7
+    public bool DesktopsTabEnabled { get; set; } = true;
+    public bool RegisterUrlProtocol { get; set; } = true;
+    public bool HasCompletedTour { get; set; } = false;
+
+    public PilloraSettings Clone()
+    {
+        var c = (PilloraSettings)MemberwiseClone();
+        c.CalendarIcsUrls = new List<string>(CalendarIcsUrls);
+        return c;
+    }
 }

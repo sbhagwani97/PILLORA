@@ -2,10 +2,6 @@ using System.Runtime.InteropServices;
 
 namespace Pillora.Core;
 
-/// <summary>
-/// Pure Win32 system tray icon using Shell_NotifyIconW (zero WinForms/System.Drawing dependency).
-/// Hosts a hidden message callback through the Pill window's subclassed WndProc.
-/// </summary>
 public sealed class TrayIconService : IDisposable
 {
     public const uint CallbackMessage = NativeMethods.WM_APP + 42;
@@ -15,8 +11,12 @@ public sealed class TrayIconService : IDisposable
     private const uint CmdFocus25 = 2;
     private const uint CmdPrivacy = 3;
     private const uint CmdLivingLight = 4;
-    private const uint CmdPreferences = 5;
-    private const uint CmdQuit = 6;
+    private const uint CmdClipboard = 5;
+    private const uint CmdNote = 6;
+    private const uint CmdUndo = 7;
+    private const uint CmdTour = 8;
+    private const uint CmdPreferences = 9;
+    private const uint CmdQuit = 10;
 
     private readonly IntPtr _hwnd;
     private IntPtr _hIcon;
@@ -26,6 +26,10 @@ public sealed class TrayIconService : IDisposable
     public event Action? ToggleFocusRequested;
     public event Action? TogglePrivacyRequested;
     public event Action? TriggerLivingLightRequested;
+    public event Action? OpenClipboardRequested;
+    public event Action? OpenNoteRequested;
+    public event Action? OpenUndoRequested;
+    public event Action? OpenTourRequested;
     public event Action? OpenPreferencesRequested;
     public event Action? QuitRequested;
 
@@ -38,13 +42,7 @@ public sealed class TrayIconService : IDisposable
         var icoPath = Path.Combine(AppContext.BaseDirectory, "Assets", "pillora.ico");
         if (File.Exists(icoPath))
         {
-            _hIcon = NativeMethods.LoadImageW(
-                IntPtr.Zero,
-                icoPath,
-                NativeMethods.IMAGE_ICON,
-                32,
-                32,
-                NativeMethods.LR_LOADFROMFILE);
+            _hIcon = NativeMethods.LoadImageW(IntPtr.Zero, icoPath, NativeMethods.IMAGE_ICON, 32, 32, NativeMethods.LR_LOADFROMFILE);
         }
 
         var data = new NativeMethods.NOTIFYICONDATA
@@ -57,35 +55,14 @@ public sealed class TrayIconService : IDisposable
             hIcon = _hIcon,
             szTip = "PILLORA — Everything, one little pill."
         };
-
         _added = NativeMethods.Shell_NotifyIconW(NativeMethods.NIM_ADD, ref data);
-    }
-
-    public void UpdateTooltip(string tip)
-    {
-        if (!_added) return;
-        var data = new NativeMethods.NOTIFYICONDATA
-        {
-            cbSize = (uint)Marshal.SizeOf<NativeMethods.NOTIFYICONDATA>(),
-            hWnd = _hwnd,
-            uID = TrayIconId,
-            uFlags = NativeMethods.NIF_TIP,
-            szTip = tip.Length > 120 ? tip[..120] : tip
-        };
-        NativeMethods.Shell_NotifyIconW(NativeMethods.NIM_MODIFY, ref data);
     }
 
     public void HandleTrayMessage(IntPtr lParam)
     {
         uint msg = (uint)(lParam.ToInt64() & 0xFFFF);
-        if (msg == NativeMethods.WM_LBUTTONUP)
-        {
-            TogglePillRequested?.Invoke();
-        }
-        else if (msg == NativeMethods.WM_RBUTTONUP || msg == NativeMethods.WM_CONTEXTMENU)
-        {
-            ShowContextMenu();
-        }
+        if (msg == NativeMethods.WM_LBUTTONUP) TogglePillRequested?.Invoke();
+        else if (msg == NativeMethods.WM_RBUTTONUP || msg == NativeMethods.WM_CONTEXTMENU) ShowContextMenu();
     }
 
     private void ShowContextMenu()
@@ -97,10 +74,15 @@ public sealed class TrayIconService : IDisposable
         {
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING, CmdTogglePill, "Show / Expand Pill  (Ctrl+Alt+Space)");
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_SEPARATOR, 0, null);
+            NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING, CmdClipboard, "Clipboard History  (Ctrl+Alt+V)");
+            NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING, CmdNote, "Floating Note  (Ctrl+Alt+N)");
+            NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING, CmdUndo, "Undo & Recents  (Ctrl+Alt+Z)");
+            NativeMethods.AppendMenuW(menu, NativeMethods.MF_SEPARATOR, 0, null);
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING | (IsFocusRunning ? NativeMethods.MF_CHECKED : 0), CmdFocus25, IsFocusRunning ? "Pause Focus Timer  (Ctrl+Alt+F)" : "Start 25m Focus  (Ctrl+Alt+F)");
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING | (IsPrivacyActive ? NativeMethods.MF_CHECKED : 0), CmdPrivacy, "Privacy Shield  (Ctrl+Alt+P)");
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING, CmdLivingLight, "Flash Living Light");
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_SEPARATOR, 0, null);
+            NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING, CmdTour, "Welcome Tour");
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING, CmdPreferences, "Preferences...  (Ctrl+Alt+,)");
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING, CmdQuit, "Quit PILLORA");
 
@@ -114,9 +96,13 @@ public sealed class TrayIconService : IDisposable
             switch (cmd)
             {
                 case CmdTogglePill: TogglePillRequested?.Invoke(); break;
+                case CmdClipboard: OpenClipboardRequested?.Invoke(); break;
+                case CmdNote: OpenNoteRequested?.Invoke(); break;
+                case CmdUndo: OpenUndoRequested?.Invoke(); break;
                 case CmdFocus25: ToggleFocusRequested?.Invoke(); break;
                 case CmdPrivacy: TogglePrivacyRequested?.Invoke(); break;
                 case CmdLivingLight: TriggerLivingLightRequested?.Invoke(); break;
+                case CmdTour: OpenTourRequested?.Invoke(); break;
                 case CmdPreferences: OpenPreferencesRequested?.Invoke(); break;
                 case CmdQuit: QuitRequested?.Invoke(); break;
             }
