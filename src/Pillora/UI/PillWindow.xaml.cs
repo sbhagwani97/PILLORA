@@ -328,38 +328,67 @@ public sealed partial class PillWindow : Window
     {
         var s = _settings.Current;
         var accent = ResolveAccentColor();
-        PillContainer.Margin = new Thickness(0, s.Position == DockPosition.TopDocked ? 0 : s.FloatingTopGapPx, 0, 0);
+        bool isDocked = s.Position == DockPosition.TopDocked;
+        double topGap = isDocked ? 0 : s.FloatingTopGapPx;
+        PillContainer.Margin = new Thickness(0, topGap, 0, 0);
         ExpandedView.Width = s.WidthMode == PillWidthMode.Compact ? 468 : 548;
         TabSpacesBtn.Visibility = s.DesktopsTabEnabled ? Visibility.Visible : Visibility.Collapsed;
 
+        // Concave shoulder flares appear whenever docked flush to the top bezel
+        var flareVis = isDocked ? Visibility.Visible : Visibility.Collapsed;
+        LeftFlare.Visibility = flareVis;
+        RightFlare.Visibility = flareVis;
+
+        double bottomRadius = _isExpanded ? 26 : (_isDragSplit ? 22 : 16);
+        var notchCorners = isDocked
+            ? new CornerRadius(0, 0, bottomRadius, bottomRadius)
+            : new CornerRadius(_isExpanded ? 24 : 999);
+
+        SolidColorBrush surfaceBrush;
         if (s.Theme == PillPersona.ObsidianDock)
         {
-            PillBorder.Background = new SolidColorBrush(Color.FromArgb(255, 5, 5, 7));
-            PillBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(32, 255, 255, 255));
-            PillBorder.BorderThickness = new Thickness(1, s.Position == DockPosition.TopDocked ? 0 : 1, 1, 1);
-            PillBorder.CornerRadius = s.Position == DockPosition.TopDocked ? new CornerRadius(0, 0, _isExpanded ? 24 : 18, _isExpanded ? 24 : 18) : new CornerRadius(_isExpanded ? 24 : 20);
-            PillGlowBorder.Opacity = 0;
+            surfaceBrush = new SolidColorBrush(Color.FromArgb(255, 5, 5, 7));
+            PillBorder.Background = surfaceBrush;
+            PillBorder.BorderBrush = _privacy.IsShieldActive
+                ? new SolidColorBrush(Color.FromArgb(145, 239, 68, 68))
+                : new SolidColorBrush(Color.FromArgb(isDocked ? (byte)0 : (byte)32, 255, 255, 255));
+            PillBorder.BorderThickness = isDocked ? new Thickness(0) : new Thickness(1);
+            PillBorder.CornerRadius = notchCorners;
+            PillGlowBorder.Opacity = (_isExpanded && s.ShowMediaArtworkGlow) ? 0.24 : 0.0;
+            PillGlowBorder.Background = new SolidColorBrush(Color.FromArgb(52, accent.R, accent.G, accent.B));
         }
         else if (s.Theme == PillPersona.Crystal)
         {
-            PillBorder.Background = new SolidColorBrush(Color.FromArgb(198, 24, 30, 44));
-            PillBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(115, 255, 255, 255));
-            PillBorder.BorderThickness = new Thickness(1);
-            PillBorder.CornerRadius = new CornerRadius(_isExpanded ? 24 : 999);
-            PillGlowBorder.Opacity = s.ShowMediaArtworkGlow ? 0.25 : 0;
-            PillGlowBorder.Background = new SolidColorBrush(Color.FromArgb(80, accent.R, accent.G, accent.B));
+            surfaceBrush = new SolidColorBrush(Color.FromArgb(204, 22, 27, 40));
+            PillBorder.Background = surfaceBrush;
+            PillBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(95, 255, 255, 255));
+            PillBorder.BorderThickness = isDocked ? new Thickness(1, 0, 1, 1) : new Thickness(1);
+            PillBorder.CornerRadius = notchCorners;
+            PillGlowBorder.Opacity = s.ShowMediaArtworkGlow ? 0.22 : 0.0;
+            PillGlowBorder.Background = new SolidColorBrush(Color.FromArgb(72, accent.R, accent.G, accent.B));
         }
-        else
+        else // Glow Notch (PilloraPop)
         {
-            PillBorder.Background = new SolidColorBrush(Color.FromArgb(238, 15, 18, 27));
+            surfaceBrush = new SolidColorBrush(Color.FromArgb(242, 12, 14, 21));
+            PillBorder.Background = surfaceBrush;
             PillBorder.BorderBrush = _privacy.IsShieldActive
                 ? new SolidColorBrush(Color.FromArgb(165, 239, 68, 68))
-                : new SolidColorBrush(Color.FromArgb(72, accent.R, accent.G, accent.B));
-            PillBorder.BorderThickness = new Thickness(1);
-            PillBorder.CornerRadius = s.Position == DockPosition.TopDocked ? new CornerRadius(0, 0, _isExpanded ? 24 : 18, _isExpanded ? 24 : 18) : new CornerRadius(_isExpanded ? 24 : 999);
-            PillGlowBorder.Opacity = s.ShowMediaArtworkGlow ? 0.36 : 0.12;
+                : new SolidColorBrush(Color.FromArgb(68, accent.R, accent.G, accent.B));
+            PillBorder.BorderThickness = isDocked ? new Thickness(1, 0, 1, 1) : new Thickness(1);
+            PillBorder.CornerRadius = notchCorners;
+            PillGlowBorder.Opacity = s.ShowMediaArtworkGlow ? 0.34 : 0.08;
             PillGlowBorder.Background = new SolidColorBrush(Color.FromArgb(62, accent.R, accent.G, accent.B));
         }
+
+        // Sync concave shoulder flare fills to exact notch body surface!
+        LeftFlare.Fill = surfaceBrush;
+        RightFlare.Fill = surfaceBrush;
+
+        // Compact hardware-notch resting width & padding
+        PillBorder.Padding = _isExpanded
+            ? new Thickness(18, 8, 18, 12)
+            : (isDocked ? new Thickness(16, 4, 16, 6) : new Thickness(12, 6, 12, 6));
+        PillGlowBorder.CornerRadius = notchCorners;
 
         PlayPauseBtn.Background = new SolidColorBrush(accent);
         CompactDot.Background = _privacy.IsShieldActive ? new SolidColorBrush(Color.FromArgb(255, 239, 68, 68)) : new SolidColorBrush(accent);
@@ -813,6 +842,7 @@ public sealed partial class PillWindow : Window
             CompactView.Visibility = Visibility.Collapsed;
             HudView.Visibility = Visibility.Collapsed;
             DragSplitView.Visibility = Visibility.Visible;
+            ApplyThemeAndLayout();
             SetClickThrough(false);
             PlaySpringPop(true);
             _sound.Play(PilloraSound.DropReady);

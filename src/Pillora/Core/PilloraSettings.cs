@@ -45,12 +45,12 @@ public enum LivingLightEdge
 
 public sealed class PilloraSettings
 {
-    // Appearance & Theme
-    public PillPersona Theme { get; set; } = PillPersona.PilloraPop;
+    // Appearance & Theme (Sculpted flush top-edge Notch by default!)
+    public PillPersona Theme { get; set; } = PillPersona.ObsidianDock;
     public AccentMode Accent { get; set; } = AccentMode.Adaptive;
-    public DockPosition Position { get; set; } = DockPosition.Floating;
+    public DockPosition Position { get; set; } = DockPosition.TopDocked;
     public PillWidthMode WidthMode { get; set; } = PillWidthMode.Standard;
-    public double FloatingTopGapPx { get; set; } = 8.0;
+    public double FloatingTopGapPx { get; set; } = 0.0;
     public bool ReduceMotion { get; set; } = false;
     public bool LivingLightEnabled { get; set; } = true;
     public LivingLightEdge LivingLightEdge { get; set; } = LivingLightEdge.Both;

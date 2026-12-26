@@ -19,17 +19,17 @@ A native Windows Dynamic Island built with **WinUI 3**, **.NET 9**, and **Direct
 
 Music, meetings, clipboard history with OCR, floating Markdown notes, undo for mistakes, AirPods battery rings, focus sessions, a magnetic file shelf, ambient edge lighting, and zero-install cross-device file drops — all living inside one tactile, spring-animated pill at the top of your screen.
 
-## Three Pill Personas
+## Three Notch Styles
 
 <p align="center">
-  <img src="./docs/assets/pill-personas.jpg" alt="Pillora Pop, Obsidian Dock, and Crystal pill themes" width="100%" />
+  <img src="./docs/assets/pill-personas.jpg" alt="Glow Notch, Obsidian Notch, and Crystal Notch styles" width="100%" />
 </p>
 
-| Persona | Style |
+| Style | Look |
 |---|---|
-| **Pillora Pop** *(Default)* | Floating ink-glass capsule with adaptive album-art rim glow and playful spring motion |
-| **Obsidian Dock** | Pure matte black, flush to the top monitor edge for classic notch-style minimalism |
-| **Crystal** | Translucent frosted capsule that adapts cleanly to light and dark wallpapers |
+| **Obsidian Notch** *(Default)* | Pure matte black, flush at `y = 0` with concave top shoulder flares — zero gap, sculpted hardware cutout |
+| **Glow Notch** | Deep ink-glass notch with adaptive album-art rim glow (switchable to Floating Pill mode anytime) |
+| **Crystal Notch** | Translucent frosted capsule that adapts cleanly to light and dark wallpapers |
 
 ## Living Light & Zero-Install Drop
 

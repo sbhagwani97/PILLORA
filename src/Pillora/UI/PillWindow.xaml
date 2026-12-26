@@ -13,7 +13,7 @@
         <Grid x:Name="PillContainer"
               HorizontalAlignment="Center"
               VerticalAlignment="Top"
-              Margin="0,8,0,0"
+              Margin="0,0,0,0"
               AllowDrop="True"
               DragOver="PillContainer_DragOver"
               DragLeave="PillContainer_DragLeave"
@@ -22,18 +22,39 @@
               PointerExited="PillContainer_PointerExited"
               PointerPressed="PillContainer_PointerPressed">
 
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Concave Notch Shoulder Flare (flush with top monitor bezel) -->
+            <Path x:Name="LeftFlare"
+                  Grid.Column="0"
+                  Width="14"
+                  Height="14"
+                  VerticalAlignment="Top"
+                  HorizontalAlignment="Right"
+                  Fill="#FF050507"
+                  IsHitTestVisible="False"
+                  Data="M 0,0 L 14,0 L 14,14 A 14,14 0 0 0 0,0 Z" />
+
+            <!-- Subtle Ambient Glow Halo (directly beneath the notch body) -->
             <Border x:Name="PillGlowBorder"
-                    CornerRadius="999"
-                    Opacity="0.45"
-                    Margin="-2,-1,-2,-4"
+                    Grid.Column="1"
+                    CornerRadius="0,0,22,22"
+                    Opacity="0.0"
+                    Margin="6,0,6,-5"
                     IsHitTestVisible="False" />
 
+            <!-- Primary Sculpted Notch Surface -->
             <Border x:Name="PillBorder"
-                    CornerRadius="20"
-                    BorderThickness="1"
-                    Background="#E610131C"
-                    BorderBrush="#33FFFFFF"
-                    Padding="12,7">
+                    Grid.Column="1"
+                    CornerRadius="0,0,18,18"
+                    BorderThickness="0"
+                    Background="#FF050507"
+                    BorderBrush="#1FFFFFFF"
+                    Padding="16,5,16,7">
 
                 <Grid>
                     <!-- COMPACT / IDLE VIEW -->
@@ -336,6 +357,17 @@
                     </StackPanel>
                 </Grid>
             </Border>
+
+            <!-- Right Concave Notch Shoulder Flare (flush with top monitor bezel) -->
+            <Path x:Name="RightFlare"
+                  Grid.Column="2"
+                  Width="14"
+                  Height="14"
+                  VerticalAlignment="Top"
+                  HorizontalAlignment="Left"
+                  Fill="#FF050507"
+                  IsHitTestVisible="False"
+                  Data="M 0,0 L 14,0 A 14,14 0 0 0 0,14 Z" />
         </Grid>
     </Grid>
 </Window>
