@@ -87,6 +87,7 @@ public sealed class PilloraSettings
     public bool SoundHudBlips { get; set; } = false;
 
     // Behavior & Privacy
+    public bool HoverToExpand { get; set; } = true;
     public bool AutoHideFullscreen { get; set; } = true;
     public bool AutoPrivacyScreenShare { get; set; } = true;
     public bool AutoPrivacyWebcam { get; set; } = false;

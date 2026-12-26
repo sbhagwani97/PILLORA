@@ -101,6 +101,7 @@ public sealed partial class PreferencesWindow : Window
         DesktopsToggle.IsOn = s.DesktopsTabEnabled;
         ProtocolToggle.IsOn = s.RegisterUrlProtocol;
 
+        HoverExpandToggle.IsOn = s.HoverToExpand;
         DualPlayerToggle.IsOn = s.ShowDualPlayer;
         HudPopupToggle.IsOn = s.ShowHudPopups;
         AutoHideFsToggle.IsOn = s.AutoHideFullscreen;
@@ -169,6 +170,7 @@ public sealed partial class PreferencesWindow : Window
             s.UndoEnabled = UndoToggle.IsOn;
             s.DesktopsTabEnabled = DesktopsToggle.IsOn;
             s.RegisterUrlProtocol = ProtocolToggle.IsOn;
+            s.HoverToExpand = HoverExpandToggle.IsOn;
             s.ShowDualPlayer = DualPlayerToggle.IsOn;
             s.ShowHudPopups = HudPopupToggle.IsOn;
             s.AutoHideFullscreen = AutoHideFsToggle.IsOn;

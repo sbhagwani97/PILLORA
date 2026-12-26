@@ -57,11 +57,14 @@ public sealed partial class PillWindow : Window
     private DispatcherQueueTimer _hudHideTimer;
     private DispatcherQueueTimer _fullscreenTimer;
     private DispatcherQueueTimer _capsPollTimer;
+    private DispatcherQueueTimer _hoverExpandTimer;
+    private DispatcherQueueTimer _hoverCollapseTimer;
 
     private Compositor? _compositor;
     private Visual? _pillVisual;
 
     private bool _isExpanded;
+    private bool _expandedByHover;
     private bool _isHudVisible;
     private bool _isDragSplit;
     private bool _isClickThrough = true;
@@ -132,6 +135,29 @@ public sealed partial class PillWindow : Window
         _capsPollTimer.Interval = TimeSpan.FromMilliseconds(250);
         _capsPollTimer.Tick += (_, _) => CheckCapsLockToggle();
         _capsPollTimer.Start();
+
+        _hoverExpandTimer = DispatcherQueue.CreateTimer();
+        _hoverExpandTimer.Interval = TimeSpan.FromMilliseconds(140);
+        _hoverExpandTimer.IsRepeating = false;
+        _hoverExpandTimer.Tick += (_, _) =>
+        {
+            if (!_isExpanded && !_isDragSplit && _settings.Current.HoverToExpand && IsCursorInsidePill(8))
+            {
+                _expandedByHover = true;
+                Expand();
+            }
+        };
+
+        _hoverCollapseTimer = DispatcherQueue.CreateTimer();
+        _hoverCollapseTimer.Interval = TimeSpan.FromMilliseconds(320);
+        _hoverCollapseTimer.IsRepeating = false;
+        _hoverCollapseTimer.Tick += (_, _) =>
+        {
+            if (_isExpanded && _expandedByHover && !_isDraggingScrubber && !IsCursorInsidePill(14))
+            {
+                Collapse();
+            }
+        };
 
         ApplyThemeAndLayout();
         UpdateCompactView();
@@ -482,7 +508,9 @@ public sealed partial class PillWindow : Window
 
     private void Collapse()
     {
-        _isExpanded = false; _isDragSplit = false;
+        _isExpanded = false; _isDragSplit = false; _expandedByHover = false;
+        _hoverExpandTimer.Stop();
+        _hoverCollapseTimer.Stop();
         ExpandedView.Visibility = Visibility.Collapsed;
         HudView.Visibility = Visibility.Collapsed;
         DragSplitView.Visibility = Visibility.Collapsed;
@@ -942,8 +970,33 @@ public sealed partial class PillWindow : Window
         var r = GetPillScreenRect();
         int pad = _isExpanded || _isDragSplit ? 14 : 10;
         bool inside = pt.X >= r.Left - pad && pt.X <= r.Right + pad && pt.Y >= r.Top - pad && pt.Y <= r.Bottom + pad;
-        if (inside) { _hitTestTimer.Interval = TimeSpan.FromMilliseconds(18); SetClickThrough(false); }
-        else { _hitTestTimer.Interval = TimeSpan.FromMilliseconds(pt.Y <= r.Bottom + 90 ? 22 : 95); SetClickThrough(true); }
+        if (inside)
+        {
+            _hitTestTimer.Interval = TimeSpan.FromMilliseconds(18);
+            SetClickThrough(false);
+            _hoverCollapseTimer.Stop();
+            if (!_isExpanded && !_isDragSplit && _settings.Current.HoverToExpand && !_hoverExpandTimer.IsRunning)
+            {
+                _hoverExpandTimer.Start();
+            }
+        }
+        else
+        {
+            _hoverExpandTimer.Stop();
+            if (_isExpanded && _expandedByHover && !_isDraggingScrubber && !_hoverCollapseTimer.IsRunning)
+            {
+                _hoverCollapseTimer.Start();
+            }
+            _hitTestTimer.Interval = TimeSpan.FromMilliseconds(pt.Y <= r.Bottom + 90 ? 22 : 95);
+            SetClickThrough(true);
+        }
+    }
+
+    private bool IsCursorInsidePill(int pad)
+    {
+        if (!NativeMethods.GetCursorPos(out var pt)) return false;
+        var r = GetPillScreenRect();
+        return pt.X >= r.Left - pad && pt.X <= r.Right + pad && pt.Y >= r.Top - pad && pt.Y <= r.Bottom + pad;
     }
 
     private NativeMethods.RECT GetPillScreenRect()
@@ -1046,6 +1099,12 @@ public sealed partial class PillWindow : Window
     // ===== UI Event Handlers =====
     private void PillContainer_PointerEntered(object sender, PointerRoutedEventArgs e)
     {
+        _hoverCollapseTimer.Stop();
+        if (!_isExpanded && _settings.Current.HoverToExpand && !_isDragSplit)
+        {
+            if (!_hoverExpandTimer.IsRunning) _hoverExpandTimer.Start();
+            return;
+        }
         if (!_isExpanded && _compositor is not null && _pillVisual is not null && !_settings.Current.ReduceMotion)
         {
             _pillVisual.CenterPoint = new Vector3((float)(Math.Max(1, PillContainer.ActualWidth) / 2.0), 0f, 0f);
@@ -1055,16 +1114,30 @@ public sealed partial class PillWindow : Window
     }
     private void PillContainer_PointerExited(object sender, PointerRoutedEventArgs e)
     {
+        _hoverExpandTimer.Stop();
+        if (_isExpanded && _expandedByHover && !_isDraggingScrubber)
+        {
+            _hoverCollapseTimer.Start();
+            return;
+        }
         if (!_isExpanded && _compositor is not null && _pillVisual is not null && !_settings.Current.ReduceMotion)
         {
             var sp = _compositor.CreateSpringVector3Animation(); sp.FinalValue = Vector3.One; sp.DampingRatio = 0.86f; sp.Period = TimeSpan.FromMilliseconds(55);
             _pillVisual.StartAnimation("Scale", sp);
         }
     }
-    private void PillContainer_PointerPressed(object sender, PointerRoutedEventArgs e) { if (!_isExpanded) Expand(); }
+    private void PillContainer_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        _expandedByHover = false; // Clicking pins it open until dismissed!
+        _hoverExpandTimer.Stop();
+        _hoverCollapseTimer.Stop();
+        if (!_isExpanded) Expand();
+    }
 
     private void TabBtn_Click(object sender, RoutedEventArgs e)
     {
+        _expandedByHover = false; // Interacting with a tab pins the notch open!
+        _hoverCollapseTimer.Stop();
         if (sender is Button b && b.Tag is string key) { _activeTab = key; _sound.Play(PilloraSound.Tick); RefreshExpandedView(); }
     }
     private void QuickShieldBtn_Click(object sender, RoutedEventArgs e) => TogglePrivacy();
@@ -1130,7 +1203,7 @@ public sealed partial class PillWindow : Window
     public void ShutdownCleanly()
     {
         _isShuttingDown = true;
-        _hitTestTimer.Stop(); _waveTimer.Stop(); _hudHideTimer.Stop(); _fullscreenTimer.Stop(); _capsPollTimer.Stop();
+        _hitTestTimer.Stop(); _waveTimer.Stop(); _hudHideTimer.Stop(); _fullscreenTimer.Stop(); _capsPollTimer.Stop(); _hoverExpandTimer.Stop(); _hoverCollapseTimer.Stop();
         _hotkeys?.Dispose(); _tray?.Dispose(); _media.Dispose(); _audio.Dispose(); _focus.Dispose();
         _privacy.Dispose(); _clipboard.Dispose(); _devices.Dispose(); _today.Dispose(); _drop.Dispose(); _undo.Dispose(); _soundSyncLight.Dispose();
         Close();

@@ -125,6 +125,7 @@
             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="14" Padding="18">
                 <StackPanel Spacing="6">
                     <TextBlock Text="Behavior &amp; Privacy" FontSize="15" FontWeight="SemiBold" />
+                    <ToggleSwitch x:Name="HoverExpandToggle" Header="Hover over closed notch to expand" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
                     <ToggleSwitch x:Name="DualPlayerToggle" Header="Show secondary media player row (Dual Player)" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
                     <ToggleSwitch x:Name="HudPopupToggle" Header="Show Volume, Battery &amp; Caps Lock HUD popups" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
                     <ToggleSwitch x:Name="AutoHideFsToggle" Header="Auto-hide during full-screen games &amp; presentations" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
