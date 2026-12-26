@@ -102,5 +102,7 @@ public sealed class SettingsService
         s.FloatingTopGapPx = Math.Clamp(s.FloatingTopGapPx, 0.0, 28.0);
         s.DefaultFocusMinutes = Math.Clamp(s.DefaultFocusMinutes, 1, 180);
         s.MonitorIndex = Math.Max(0, s.MonitorIndex);
+        s.SoundSyncIntensity = Math.Clamp(s.SoundSyncIntensity, 0.1, 1.0);
+        s.SoundSyncSensitivity = Math.Clamp(s.SoundSyncSensitivity, 0.5, 2.5);
     }
 }

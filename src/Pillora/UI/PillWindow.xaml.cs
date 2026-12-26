@@ -33,6 +33,7 @@ public sealed partial class PillWindow : Window
     private readonly FocusService _focus;
     private readonly PrivacyService _privacy;
     private readonly LivingLightService _livingLight;
+    private readonly SoundSyncLightService _soundSyncLight;
     private readonly ShelfService _shelf;
     private readonly ClipboardService _clipboard;
     private readonly NotesService _notes;
@@ -93,6 +94,7 @@ public sealed partial class PillWindow : Window
         _focus = new FocusService(DispatcherQueue, _settings, _sound);
         _privacy = new PrivacyService(DispatcherQueue, _settings, _sound);
         _livingLight = new LivingLightService(DispatcherQueue, _settings, _sound);
+        _soundSyncLight = new SoundSyncLightService(DispatcherQueue, _settings, _audio, ResolveAccentColor);
         _shelf = new ShelfService();
         _clipboard = new ClipboardService(DispatcherQueue, _settings, _privacy);
         _notes = new NotesService(_settings);
@@ -141,6 +143,7 @@ public sealed partial class PillWindow : Window
         _devices.Start();
         _undo.Start();
         _ = _today.RefreshAllAsync();
+        _soundSyncLight.SyncState();
     }
 
     private void ConfigureNativeWindow()
@@ -193,6 +196,7 @@ public sealed partial class PillWindow : Window
         _tray.ToggleFocusRequested += () => _focus.ToggleStartPause();
         _tray.TogglePrivacyRequested += TogglePrivacy;
         _tray.TriggerLivingLightRequested += FlashLivingLight;
+        _tray.ToggleSoundSyncRequested += ToggleSoundSyncLight;
         _tray.OpenClipboardRequested += () => OpenClipboardRequested?.Invoke();
         _tray.OpenNoteRequested += () => OpenNoteRequested?.Invoke();
         _tray.OpenUndoRequested += () => OpenTab("undo");
@@ -251,6 +255,8 @@ public sealed partial class PillWindow : Window
             {
                 ProtocolService.SetRegistered(s.RegisterUrlProtocol);
                 _devices.SyncWatcherSetting();
+                _soundSyncLight.SyncState();
+                if (_tray is not null) _tray.IsSoundSyncActive = s.SoundSyncLightEnabled;
                 ApplyThemeAndLayout();
                 AnchorToMonitor();
                 UpdateCompactView();
@@ -314,6 +320,16 @@ public sealed partial class PillWindow : Window
     }
 
     public void TogglePrivacy() => _privacy.ToggleManual();
+
+    public void ToggleSoundSyncLight()
+    {
+        bool next = !_settings.Current.SoundSyncLightEnabled;
+        _settings.Update(s => s.SoundSyncLightEnabled = next);
+        if (_tray is not null) _tray.IsSoundSyncActive = next;
+        _sound.Play(next ? PilloraSound.Expand : PilloraSound.Collapse);
+        ShowHud("\uE8D6", next ? "Sound-Sync On" : "Sound-Sync Off", null,
+            next ? Color.FromArgb(255, 52, 211, 153) : Color.FromArgb(255, 148, 163, 184));
+    }
 
     public void StageDropFile(string path)
     {
@@ -428,6 +444,10 @@ public sealed partial class PillWindow : Window
         PlayPauseBtn.Background = new SolidColorBrush(accent);
         CompactDot.Background = _privacy.IsShieldActive ? new SolidColorBrush(Color.FromArgb(255, 239, 68, 68)) : new SolidColorBrush(accent);
         CtrlSoundBtn.Content = s.SoundEnabled ? $"Sound: {(int)(s.SoundVolume * 100)}%" : "Sound: Off";
+        CtrlSyncLightBtn.Content = s.SoundSyncLightEnabled ? "Sync: On" : "Sync: Off";
+        CtrlSyncLightBtn.Background = new SolidColorBrush(s.SoundSyncLightEnabled
+            ? Color.FromArgb(72, 52, 211, 153)
+            : Color.FromArgb(34, 255, 255, 255));
     }
 
     private Color ResolveAccentColor() => _settings.Current.Accent switch
@@ -1002,17 +1022,24 @@ public sealed partial class PillWindow : Window
     private void WaveTimer_Tick(DispatcherQueueTimer sender, object args)
     {
         _wavePhase += 0.55;
-        Cw1.Height = 4 + 9 * Math.Abs(Math.Sin(_wavePhase * 1.1));
-        Cw2.Height = 4 + 10 * Math.Abs(Math.Sin(_wavePhase * 1.6 + 0.9));
-        Cw3.Height = 4 + 9 * Math.Abs(Math.Sin(_wavePhase * 1.3 + 2.1));
-        Cw4.Height = 4 + 10 * Math.Abs(Math.Sin(_wavePhase * 1.8 + 3.0));
+        // Blend real CoreAudio L/R peaks when Sound-Sync is active for genuine beat reactivity!
+        double boostL = 1.0, boostR = 1.0;
+        if (_settings.Current.SoundSyncLightEnabled)
+        {
+            boostL = 0.4 + 0.9 * _soundSyncLight.CurrentLeftLevel;
+            boostR = 0.4 + 0.9 * _soundSyncLight.CurrentRightLevel;
+        }
+        Cw1.Height = Math.Clamp(3 + 10 * Math.Abs(Math.Sin(_wavePhase * 1.1)) * boostL, 3, 14);
+        Cw2.Height = Math.Clamp(3 + 11 * Math.Abs(Math.Sin(_wavePhase * 1.6 + 0.9)) * boostL, 3, 14);
+        Cw3.Height = Math.Clamp(3 + 10 * Math.Abs(Math.Sin(_wavePhase * 1.3 + 2.1)) * boostR, 3, 14);
+        Cw4.Height = Math.Clamp(3 + 11 * Math.Abs(Math.Sin(_wavePhase * 1.8 + 3.0)) * boostR, 3, 14);
         if (_isExpanded && _activeTab == "media")
         {
-            Ew1.Height = 6 + 15 * Math.Abs(Math.Sin(_wavePhase * 1.1));
-            Ew2.Height = 6 + 16 * Math.Abs(Math.Sin(_wavePhase * 1.5 + 0.8));
-            Ew3.Height = 6 + 15 * Math.Abs(Math.Sin(_wavePhase * 1.2 + 2.0));
-            Ew4.Height = 6 + 16 * Math.Abs(Math.Sin(_wavePhase * 1.7 + 3.1));
-            Ew5.Height = 6 + 14 * Math.Abs(Math.Sin(_wavePhase * 1.4 + 4.2));
+            Ew1.Height = Math.Clamp(5 + 16 * Math.Abs(Math.Sin(_wavePhase * 1.1)) * boostL, 5, 22);
+            Ew2.Height = Math.Clamp(5 + 17 * Math.Abs(Math.Sin(_wavePhase * 1.5 + 0.8)) * boostL, 5, 22);
+            Ew3.Height = Math.Clamp(5 + 16 * Math.Abs(Math.Sin(_wavePhase * 1.2 + 2.0)) * ((boostL + boostR) * 0.5), 5, 22);
+            Ew4.Height = Math.Clamp(5 + 17 * Math.Abs(Math.Sin(_wavePhase * 1.7 + 3.1)) * boostR, 5, 22);
+            Ew5.Height = Math.Clamp(5 + 15 * Math.Abs(Math.Sin(_wavePhase * 1.4 + 4.2)) * boostR, 5, 22);
         }
     }
 
@@ -1082,6 +1109,7 @@ public sealed partial class PillWindow : Window
     private void Preset50_Click(object sender, RoutedEventArgs e) => _focus.SetPresetMinutes(50);
 
     private void CtrlLightBtn_Click(object sender, RoutedEventArgs e) => FlashLivingLight();
+    private void CtrlSyncLightBtn_Click(object sender, RoutedEventArgs e) => ToggleSoundSyncLight();
     private void CtrlSoundToggleBtn_Click(object sender, RoutedEventArgs e) { _settings.Update(s => s.SoundEnabled = !s.SoundEnabled); if (_settings.Current.SoundEnabled) _sound.Preview(PilloraSound.Tick); }
 
     private async Task<string?> PickFileAsync()
@@ -1104,7 +1132,7 @@ public sealed partial class PillWindow : Window
         _isShuttingDown = true;
         _hitTestTimer.Stop(); _waveTimer.Stop(); _hudHideTimer.Stop(); _fullscreenTimer.Stop(); _capsPollTimer.Stop();
         _hotkeys?.Dispose(); _tray?.Dispose(); _media.Dispose(); _audio.Dispose(); _focus.Dispose();
-        _privacy.Dispose(); _clipboard.Dispose(); _devices.Dispose(); _today.Dispose(); _drop.Dispose(); _undo.Dispose();
+        _privacy.Dispose(); _clipboard.Dispose(); _devices.Dispose(); _today.Dispose(); _drop.Dispose(); _undo.Dispose(); _soundSyncLight.Dispose();
         Close();
     }
 }

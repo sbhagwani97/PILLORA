@@ -38,6 +38,7 @@ Music, meetings, clipboard history with OCR, floating Markdown notes, undo for m
 </p>
 
 - **Living Light** renders an on-demand, click-through edge-glow overlay on charging, wake, AirPods connect, or Focus completion — destroyed right after `1.28s` (**0% idle cost**).
+- **Sound-Sync Edge Lighting** *(opt-in)* reads real-time **stereo L/R** audio peaks via CoreAudio `IAudioMeterInformation` (zero mic permissions!) to pulse slim click-through side strips synced to your music/games (`Album Art`, `Aurora`, `Sunset`, `Neon`) and drives real beat-reactive waveform bars inside the notch.
 - **Pillora Drop** streams staged files over local Wi-Fi with a `128-bit` token and **scannable QR code** (`QRCoder`), discovers **LocalSend v2** peers (`224.0.0.167:53317`), and integrates with native **Windows Nearby Sharing**.
 
 ## Capabilities (15 / 15)
@@ -67,7 +68,7 @@ Music, meetings, clipboard history with OCR, floating Markdown notes, undo for m
 | `Ctrl + Alt + P` | Toggle Privacy Shield | `pillora://privacy` |
 | `Ctrl + Alt + ,` | Open Preferences | `pillora://prefs` |
 
-Also supports: `pillora://today`, `pillora://shelf`, `pillora://drop?path=...`, `pillora://devices`, `pillora://light`, and `pillora://tour`.
+Also supports: `pillora://today`, `pillora://shelf`, `pillora://drop?path=...`, `pillora://devices`, `pillora://light`, `pillora://soundlight`, and `pillora://tour`.
 
 ## Build & Install Locally
 

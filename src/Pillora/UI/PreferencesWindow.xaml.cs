@@ -89,6 +89,13 @@ public sealed partial class PreferencesWindow : Window
         MirrorNotifToggle.IsOn = s.MirrorNotifications;
 
         LivingLightToggle.IsOn = s.LivingLightEnabled;
+        SoundSyncToggle.IsOn = s.SoundSyncLightEnabled;
+        SelectByTag(SoundSyncColorCombo, s.SoundSyncColor.ToString());
+        SelectByTag(SoundSyncThicknessCombo, s.SoundSyncThickness.ToString());
+        SyncIntensitySlider.Value = Math.Round(s.SoundSyncIntensity * 100.0);
+        SyncIntensityLabel.Text = $"{(int)Math.Round(s.SoundSyncIntensity * 100.0)}%";
+        SyncSensSlider.Value = Math.Round(s.SoundSyncSensitivity * 100.0);
+        SyncSensLabel.Text = $"{s.SoundSyncSensitivity:F2}×";
         BleWatcherToggle.IsOn = s.BluetoothBleWatcherEnabled;
         UndoToggle.IsOn = s.UndoEnabled;
         DesktopsToggle.IsOn = s.DesktopsTabEnabled;
@@ -123,6 +130,14 @@ public sealed partial class PreferencesWindow : Window
     { if (!_loading && WidthCombo.SelectedItem is ComboBoxItem i && Enum.TryParse<PillWidthMode>(i.Tag?.ToString(), out var v)) { _settings.Update(s => s.WidthMode = v); _sound.Play(PilloraSound.Tick); } }
     private void LivingLightEdgeCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     { if (!_loading && LivingLightEdgeCombo.SelectedItem is ComboBoxItem i && Enum.TryParse<LivingLightEdge>(i.Tag?.ToString(), out var v)) { _settings.Update(s => s.LivingLightEdge = v); _sound.Play(PilloraSound.Tick); } }
+    private void SoundSyncColorCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    { if (!_loading && SoundSyncColorCombo.SelectedItem is ComboBoxItem i && Enum.TryParse<SoundSyncColorMode>(i.Tag?.ToString(), out var v)) { _settings.Update(s => s.SoundSyncColor = v); _sound.Play(PilloraSound.Tick); } }
+    private void SoundSyncThicknessCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    { if (!_loading && SoundSyncThicknessCombo.SelectedItem is ComboBoxItem i && Enum.TryParse<SoundSyncThickness>(i.Tag?.ToString(), out var v)) { _settings.Update(s => s.SoundSyncThickness = v); _sound.Play(PilloraSound.Tick); } }
+    private void SyncIntensitySlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+    { if (_loading) return; int pct = (int)Math.Round(e.NewValue); SyncIntensityLabel.Text = $"{pct}%"; _settings.Update(s => s.SoundSyncIntensity = pct / 100.0); }
+    private void SyncSensSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
+    { if (_loading) return; double sens = Math.Round(e.NewValue / 100.0, 2); SyncSensLabel.Text = $"{sens:F2}×"; _settings.Update(s => s.SoundSyncSensitivity = sens); }
     private void MonitorCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     { if (!_loading && MonitorCombo.SelectedIndex >= 0) _settings.Update(s => s.MonitorIndex = MonitorCombo.SelectedIndex); }
     private void TopGapSlider_ValueChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
@@ -149,6 +164,7 @@ public sealed partial class PreferencesWindow : Window
             s.NotesRequireHello = NotesHelloToggle.IsOn;
             s.MirrorNotifications = MirrorNotifToggle.IsOn;
             s.LivingLightEnabled = LivingLightToggle.IsOn;
+            s.SoundSyncLightEnabled = SoundSyncToggle.IsOn;
             s.BluetoothBleWatcherEnabled = BleWatcherToggle.IsOn;
             s.UndoEnabled = UndoToggle.IsOn;
             s.DesktopsTabEnabled = DesktopsToggle.IsOn;

@@ -94,6 +94,7 @@ public partial class App : Application
             case "prefs": OpenPreferences(); break;
             case "tour": OpenTour(); break;
             case "light": _pillWindow?.FlashLivingLight(); break;
+            case "soundlight": _pillWindow?.ToggleSoundSyncLight(); break;
             case "drop":
                 var q = System.Web.HttpUtility.ParseQueryString(uri.Query);
                 var path = q["path"];

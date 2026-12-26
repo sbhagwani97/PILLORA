@@ -346,6 +346,7 @@
                                 <Button Click="OpenClipboardBtn_Click" Content="Clipboard" CornerRadius="999" Padding="10,4" FontSize="11.5" Background="#2638BDF8" Foreground="#FFBAE6FD" BorderThickness="0" />
                                 <Button Click="OpenNoteBtn_Click" Content="Note" CornerRadius="999" Padding="10,4" FontSize="11.5" Background="#26A78BFA" Foreground="#FFDDD6FE" BorderThickness="0" />
                                 <Button Click="CtrlLightBtn_Click" Content="Living Light" CornerRadius="999" Padding="10,4" FontSize="11.5" Background="#22FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
+                                <Button x:Name="CtrlSyncLightBtn" Click="CtrlSyncLightBtn_Click" Content="Sync Light: Off" CornerRadius="999" Padding="10,4" FontSize="11.5" Background="#22FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
                                 <Button x:Name="CtrlSoundBtn" Click="CtrlSoundToggleBtn_Click" Content="Sound: On" CornerRadius="999" Padding="10,4" FontSize="11.5" Background="#22FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
                                 <Button Click="OpenTourBtn_Click" Content="?" CornerRadius="999" Padding="10,4" FontSize="11.5" Background="#22FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
                             </StackPanel>

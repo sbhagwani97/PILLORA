@@ -19,6 +19,7 @@ public sealed class AudioService : IDisposable
     private IMMDeviceEnumerator? _enumerator;
     private IMMDevice? _defaultDevice;
     private IAudioEndpointVolume? _endpointVolume;
+    private IAudioMeterInformation? _meterInfo;
     private VolumeCallback? _callback;
 
     public int VolumePercent { get; private set; } = 50;
@@ -63,10 +64,48 @@ public sealed class AudioService : IDisposable
 
             _callback = new VolumeCallback(this);
             _endpointVolume.RegisterControlChangeNotify(_callback);
+
+            // Real-time stereo peak meter for Sound-Sync Edge Lighting (zero mic/loopback permission!)
+            try
+            {
+                var meterIid = typeof(IAudioMeterInformation).GUID;
+                _defaultDevice.Activate(ref meterIid, 23 /*CLSCTX_ALL*/, IntPtr.Zero, out var meterObj);
+                _meterInfo = (IAudioMeterInformation)meterObj;
+            }
+            catch
+            {
+                _meterInfo = null;
+            }
         }
         catch
         {
             // No active output device
+        }
+    }
+
+    public void TryGetStereoPeaks(out float left, out float right)
+    {
+        left = 0f;
+        right = 0f;
+        if (_meterInfo is null) return;
+
+        try
+        {
+            _meterInfo.GetMeteringChannelCount(out uint count);
+            if (count >= 2)
+            {
+                var peaks = new float[count];
+                _meterInfo.GetChannelsPeakValues(count, peaks);
+                left = Math.Clamp(peaks[0], 0f, 1f);
+                right = Math.Clamp(peaks[1], 0f, 1f);
+                return;
+            }
+            _meterInfo.GetPeakValue(out float mono);
+            left = right = Math.Clamp(mono, 0f, 1f);
+        }
+        catch
+        {
+            left = right = 0f;
         }
     }
 
@@ -81,6 +120,11 @@ public sealed class AudioService : IDisposable
         {
             try { Marshal.ReleaseComObject(_endpointVolume); } catch { }
             _endpointVolume = null;
+        }
+        if (_meterInfo is not null)
+        {
+            try { Marshal.ReleaseComObject(_meterInfo); } catch { }
+            _meterInfo = null;
         }
         if (_defaultDevice is not null)
         {
@@ -119,7 +163,12 @@ public sealed class AudioService : IDisposable
         try
         {
             string? defaultId = null;
-            if (_defaultDevice is not null)
+            if (_meterInfo is not null)
+        {
+            try { Marshal.ReleaseComObject(_meterInfo); } catch { }
+            _meterInfo = null;
+        }
+        if (_defaultDevice is not null)
             {
                 _defaultDevice.GetId(out defaultId);
             }
@@ -328,5 +377,14 @@ public sealed class AudioService : IDisposable
         int SetPropertyValue(string pwstrDeviceId, int bFxStore, IntPtr key, IntPtr pv);
         int SetDefaultEndpoint([MarshalAs(UnmanagedType.LPWStr)] string pwstrDeviceId, ERole role);
         int SetEndpointVisibility(string pwstrDeviceId, int bVisible);
+    }
+
+    [ComImport, Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    private interface IAudioMeterInformation
+    {
+        int GetPeakValue(out float pfPeak);
+        int GetMeteringChannelCount(out uint pnChannelCount);
+        int GetChannelsPeakValues(uint u32ChannelCount, [Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 0)] float[] afPeakValues);
+        int QueryHardwareSupport(out uint pdwHardwareSupportMask);
     }
 }

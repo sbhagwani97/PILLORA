@@ -43,6 +43,23 @@ public enum LivingLightEdge
     Right
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum SoundSyncColorMode
+{
+    AlbumArt,
+    Aurora,
+    Sunset,
+    Neon
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum SoundSyncThickness
+{
+    Slim,
+    Medium,
+    Bold
+}
+
 public sealed class PilloraSettings
 {
     // Appearance & Theme (Sculpted flush top-edge Notch by default!)
@@ -54,6 +71,11 @@ public sealed class PilloraSettings
     public bool ReduceMotion { get; set; } = false;
     public bool LivingLightEnabled { get; set; } = true;
     public LivingLightEdge LivingLightEdge { get; set; } = LivingLightEdge.Both;
+    public bool SoundSyncLightEnabled { get; set; } = false;
+    public SoundSyncColorMode SoundSyncColor { get; set; } = SoundSyncColorMode.AlbumArt;
+    public SoundSyncThickness SoundSyncThickness { get; set; } = SoundSyncThickness.Medium;
+    public double SoundSyncIntensity { get; set; } = 0.72; // 0.1..1.0
+    public double SoundSyncSensitivity { get; set; } = 1.45; // 0.5..2.5
     public int MonitorIndex { get; set; } = 0; // 0 = primary
 
     // Sound Effects

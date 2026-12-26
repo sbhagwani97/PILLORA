@@ -11,6 +11,7 @@ public sealed class TrayIconService : IDisposable
     private const uint CmdFocus25 = 2;
     private const uint CmdPrivacy = 3;
     private const uint CmdLivingLight = 4;
+    private const uint CmdSoundSync = 11;
     private const uint CmdClipboard = 5;
     private const uint CmdNote = 6;
     private const uint CmdUndo = 7;
@@ -26,6 +27,7 @@ public sealed class TrayIconService : IDisposable
     public event Action? ToggleFocusRequested;
     public event Action? TogglePrivacyRequested;
     public event Action? TriggerLivingLightRequested;
+    public event Action? ToggleSoundSyncRequested;
     public event Action? OpenClipboardRequested;
     public event Action? OpenNoteRequested;
     public event Action? OpenUndoRequested;
@@ -35,6 +37,7 @@ public sealed class TrayIconService : IDisposable
 
     public bool IsPrivacyActive { get; set; }
     public bool IsFocusRunning { get; set; }
+    public bool IsSoundSyncActive { get; set; }
 
     public TrayIconService(IntPtr hwnd)
     {
@@ -81,6 +84,7 @@ public sealed class TrayIconService : IDisposable
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING | (IsFocusRunning ? NativeMethods.MF_CHECKED : 0), CmdFocus25, IsFocusRunning ? "Pause Focus Timer  (Ctrl+Alt+F)" : "Start 25m Focus  (Ctrl+Alt+F)");
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING | (IsPrivacyActive ? NativeMethods.MF_CHECKED : 0), CmdPrivacy, "Privacy Shield  (Ctrl+Alt+P)");
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING, CmdLivingLight, "Flash Living Light");
+            NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING | (IsSoundSyncActive ? NativeMethods.MF_CHECKED : 0), CmdSoundSync, "Sound-Sync Edge Lighting");
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_SEPARATOR, 0, null);
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING, CmdTour, "Welcome Tour");
             NativeMethods.AppendMenuW(menu, NativeMethods.MF_STRING, CmdPreferences, "Preferences...  (Ctrl+Alt+,)");
@@ -102,6 +106,7 @@ public sealed class TrayIconService : IDisposable
                 case CmdFocus25: ToggleFocusRequested?.Invoke(); break;
                 case CmdPrivacy: TogglePrivacyRequested?.Invoke(); break;
                 case CmdLivingLight: TriggerLivingLightRequested?.Invoke(); break;
+                case CmdSoundSync: ToggleSoundSyncRequested?.Invoke(); break;
                 case CmdTour: OpenTourRequested?.Invoke(); break;
                 case CmdPreferences: OpenPreferencesRequested?.Invoke(); break;
                 case CmdQuit: QuitRequested?.Invoke(); break;
