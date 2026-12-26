@@ -64,7 +64,6 @@ public sealed partial class PillWindow : Window
     private Visual? _pillVisual;
 
     private bool _isExpanded;
-    private bool _expandedByHover;
     private bool _isHudVisible;
     private bool _isDragSplit;
     private bool _isClickThrough = true;
@@ -143,17 +142,16 @@ public sealed partial class PillWindow : Window
         {
             if (!_isExpanded && !_isDragSplit && _settings.Current.HoverToExpand && IsCursorInsidePill(8))
             {
-                _expandedByHover = true;
                 Expand();
             }
         };
 
         _hoverCollapseTimer = DispatcherQueue.CreateTimer();
-        _hoverCollapseTimer.Interval = TimeSpan.FromMilliseconds(320);
+        _hoverCollapseTimer.Interval = TimeSpan.FromMilliseconds(280);
         _hoverCollapseTimer.IsRepeating = false;
         _hoverCollapseTimer.Tick += (_, _) =>
         {
-            if (_isExpanded && _expandedByHover && !_isDraggingScrubber && !IsCursorInsidePill(14))
+            if (_isExpanded && !_isDraggingScrubber && !IsCursorInsidePill(16))
             {
                 Collapse();
             }
@@ -164,6 +162,10 @@ public sealed partial class PillWindow : Window
         _suppressVolumeEvent = false;
         _suppressBrightnessEvent = false;
         MediaScrubber.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, _) => _isDraggingScrubber = true), true);
+        QuickVolumeSlider.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, _) => _isDraggingScrubber = true), true);
+        QuickVolumeSlider.AddHandler(UIElement.PointerCaptureLostEvent, new PointerEventHandler((_, _) => _isDraggingScrubber = false), true);
+        BrightnessSlider.AddHandler(UIElement.PointerPressedEvent, new PointerEventHandler((_, _) => _isDraggingScrubber = true), true);
+        BrightnessSlider.AddHandler(UIElement.PointerCaptureLostEvent, new PointerEventHandler((_, _) => _isDraggingScrubber = false), true);
 
         _ = _media.InitializeAsync();
         _devices.Start();
@@ -536,7 +538,7 @@ public sealed partial class PillWindow : Window
 
     private void Collapse()
     {
-        _isExpanded = false; _isDragSplit = false; _expandedByHover = false;
+        _isExpanded = false; _isDragSplit = false;
         _hoverExpandTimer.Stop();
         _hoverCollapseTimer.Stop();
         ExpandedView.Visibility = Visibility.Collapsed;
@@ -1038,7 +1040,7 @@ public sealed partial class PillWindow : Window
         else
         {
             _hoverExpandTimer.Stop();
-            if (_isExpanded && _expandedByHover && !_isDraggingScrubber && !_hoverCollapseTimer.IsRunning)
+            if (_isExpanded && !_isDraggingScrubber && !IsCursorInsidePill(16) && !_hoverCollapseTimer.IsRunning)
             {
                 _hoverCollapseTimer.Start();
             }
@@ -1170,7 +1172,7 @@ public sealed partial class PillWindow : Window
     private void PillContainer_PointerExited(object sender, PointerRoutedEventArgs e)
     {
         _hoverExpandTimer.Stop();
-        if (_isExpanded && _expandedByHover && !_isDraggingScrubber)
+        if (_isExpanded && !_isDraggingScrubber)
         {
             _hoverCollapseTimer.Start();
             return;
@@ -1183,7 +1185,6 @@ public sealed partial class PillWindow : Window
     }
     private void PillContainer_PointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        _expandedByHover = false; // Clicking pins it open until dismissed!
         _hoverExpandTimer.Stop();
         _hoverCollapseTimer.Stop();
         if (!_isExpanded) Expand();
@@ -1191,7 +1192,6 @@ public sealed partial class PillWindow : Window
 
     private void TabBtn_Click(object sender, RoutedEventArgs e)
     {
-        _expandedByHover = false; // Interacting with a tab pins the notch open!
         _hoverCollapseTimer.Stop();
         if (sender is Button b && b.Tag is string key) { _activeTab = key; _sound.Play(PilloraSound.Tick); RefreshExpandedView(); }
     }
