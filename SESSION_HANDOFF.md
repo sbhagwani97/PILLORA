@@ -4,7 +4,7 @@ This file captures the context from the initial research session so you can pick
 
 - **Origin Conversation:** [Create Pillora Project Folder](conversation://d11e8ab6-e99b-4098-a189-9cfcff73b349) (`d11e8ab6-e99b-4098-a189-9cfcff73b349`)
 - **Date:** December 26, 2026
-- **Project Root:** `C:\Users\shiva\OneDrive\Desktop\projects\PILLORA`
+- **Project Root:** `./PILLORA`
 
 ---
 
@@ -17,7 +17,7 @@ This file captures the context from the initial research session so you can pick
 
 ## What Has Been Completed
 
-1. Created the project directory at `C:\Users\shiva\OneDrive\Desktop\projects\PILLORA`.
+1. Created the project directory (`PILLORA`).
 2. Researched `https://www.tryveylit.com/` and inspected the primary source repository `code-savan/veylit` (v2.5.0, MIT license, native Swift/SwiftUI).
 3. Produced three structured research & strategy documents inside `research/`:
    - [`research/01-veylit-deep-dive.md`](./research/01-veylit-deep-dive.md) — Complete dissection of Veylit's 15 features, spring motion system, ~0.1–0.6% idle CPU engineering, Drop protocols (MS-CDP + Quick Share), privacy, and distribution.

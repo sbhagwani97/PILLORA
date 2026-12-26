@@ -1,85 +1,98 @@
+<div align="center">
+
+<img src="./docs/assets/hero-banner.jpg" alt="PILLORA — Everything, one little pill." width="100%" />
+
 # PILLORA
 
-> **Everything, one little pill.**
+**Everything, one little pill.**
 
-**PILLORA** is a native Windows Dynamic Island / floating desktop pill inspired by [Veylit](https://www.tryveylit.com/) (`code-savan/veylit`), reimagined with a **playful consumer-tech identity** and built natively for Windows 10 & 11.
+A native Windows Dynamic Island built with **WinUI 3**, **.NET 9**, and **DirectComposition** — inspired by [Veylit](https://www.tryveylit.com/) (`code-savan/veylit`) and reimagined for Windows 10 & 11.
 
-Music, meetings, clipboard history, floating notes, undo for mistakes, peripheral battery rings, focus sessions, a file shelf, ambient edge lighting, and zero-install cross-device file drops — all living inside one playful, spring-animated pill at the top of your screen at ~0% idle CPU.
+![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square&logo=windows)
+![Stack](https://img.shields.io/badge/WinUI%203-.NET%209-512BD4?style=flat-square)
+![Status](https://img.shields.io/badge/Idle%20CPU-~0.1%25-34D399?style=flat-square)
+![Features](https://img.shields.io/badge/Capabilities-15%20Built-FF6B57?style=flat-square)
 
----
-
-## Research & Strategy Index
-
-All foundational research is organized under [`research/`](./research/):
-
-1. **[01 — Veylit Deep Dive](./research/01-veylit-deep-dive.md)**
-   Complete source-verified breakdown of `tryveylit.com` and `code-savan/veylit` (v2.5.0): every feature, exact spring-physics design system, how it achieves ~0.1–0.6% idle CPU, Drop wire protocols (MS-CDP & Google Quick Share), privacy model, distribution, and honest technical caveats.
-2. **[02 — Windows Architecture & Feature Parity Blueprint](./research/02-windows-architecture-and-parity.md)**
-   1-to-1 macOS → Windows 10/11 API translation for all 15 features, tech-stack comparison (WinUI 3 / C# vs. Rust + DirectComposition vs. Tauri v2 vs. WPF), Windows-native advantages over macOS, honest OS constraints (e.g., Winlogon Secure Desktop lock screen), and Windows packaging/signing/auto-update strategy.
-3. **[03 — Competitive Landscape, Brand Identity & Roadmap](./research/03-competitive-landscape-and-brand.md)**
-   Competitive analysis across macOS notch apps and Windows Dynamic Island apps, **PILLORA**'s playful consumer-tech design pillars, and a pragmatic phased roadmap from MVP to full Veylit parity and beyond.
-
-## Session Continuity
-
-- **[SESSION_HANDOFF.md](./SESSION_HANDOFF.md)** — Context handoff from the initial research session to continue seamlessly inside the `PILLORA` Antigravity project.
+</div>
 
 ---
 
-## Project Status
+Music, meetings, clipboard history with OCR, floating Markdown notes, undo for mistakes, AirPods battery rings, focus sessions, a magnetic file shelf, ambient edge lighting, and zero-install cross-device file drops — all living inside one tactile, spring-animated pill at the top of your screen.
 
-- **Phase:** **All 3 Phases Built & Running (15/15 capabilities)** — Native WinUI 3 / C# / .NET 9 / Windows App SDK 1.8
-- **Verified locally on Windows 11 26H2:** `0 Warning(s), 0 Error(s)`, **~0.1% idle CPU**, zero crash log, `pillora://` protocol registered.
+## Three Pill Personas
 
-## Complete Feature Suite
+<p align="center">
+  <img src="./docs/assets/pill-personas.jpg" alt="Pillora Pop, Obsidian Dock, and Crystal pill themes" width="100%" />
+</p>
 
-### Inside the Floating Pill (`PillWindow.xaml`)
-- **Media (`MediaService.cs`)** — Official WinRT GSMTC multi-player (Spotify, Chrome, Edge, VLC), album art + dominant-color glow, live waveform, scrubber, transport controls, volume slider, and Dual Player row.
-- **Today (`TodayService.cs`)** — `.ics` calendar feeds (Google / Outlook / iCloud / local files) with 30m compact-wing countdown, automatic Meet/Zoom/Teams/Webex 1-click Join links, and mirrored Windows toast alerts via `UserNotificationListener`.
-- **Shelf (`ShelfService.cs`)** — Drag-and-drop holding tray (pill splits into **Shelf | Drop** pockets on drag-over), copies files locally (`%LOCALAPPDATA%\Pillora\Shelf\`) so screenshots never vanish, and supports **drag back out** to any app.
-- **Drop (`DropService.cs`)** — Zero-install local Wi-Fi HTTP streaming server (`128-bit` token, disk streaming, 15m expiry) with **live scannable QR code** (`QRCoder`), **LocalSend v2** UDP multicast peer discovery (`224.0.0.167:53317`), and native **Windows Nearby Sharing** (`IDataTransferManagerInterop`).
-- **Focus (`FocusService.cs`)** — `15 / 25 / 50m` presets, `+5m`, reset, live compact wing countdown, `SetThreadExecutionState` keep-awake, and warm chimes.
-- **Devices (`DevicesService.cs`)** — Standard Bluetooth battery levels (`DEVPKEY_Bluetooth_Battery`) + passive **AirPods / Beats Left / Right / Case BLE proximity pairing decoder (`0x004C`)**.
-- **Undo / Recents (`UndoService.cs`)** — Recently closed GUI apps, renamed/moved personal files (`FileSystemWatcher`), and Windows Recycle Bin `$I*`/`$R*` parser with safe non-overwriting **Put Back** (paused automatically during Privacy Shield).
-- **Spaces (`DesktopsService.cs`, opt-in)** — `IVirtualDesktopManager` open window list across desktops + reliable `Prev` / `Next` desktop switching.
-- **More / Controls (`AudioService.cs`, `BrightnessService.cs`)** — CoreAudio event-driven volume callback, `IPolicyConfig` output switcher, DDC/CI external monitor brightness (`dxva2.dll`), battery/charging, Caps Lock HUDs, quick launchers, and **Privacy Shield (`WDA_EXCLUDEFROMCAPTURE`)**.
-
-### Companion Floating Windows & System Polish
-- **Clipboard History Board (`ClipboardWindow.xaml`, `Ctrl+Alt+V`)** — Event-driven `AddClipboardFormatListener` (zero polling, skips password-manager concealed formats), Text / Links / Hex Colors / Files / Images, **on-device `Windows.Media.Ocr` image search**, pin/delete, **Windows Hello lock**, and paste-back via `SendInput(Ctrl+V)`.
-- **Floating Markdown Notes (`NoteWindow.xaml`, `Ctrl+Alt+N`)** — Always-on-top mini note window synced to a local/Obsidian Markdown vault, screenshot paste, live char counter, and **Windows Hello lock**.
-- **Living Light (`LivingLightService.cs`)** — On-demand click-through layered edge-glow pulse (charging, wake, AirPods connect, Focus done) destroyed after `1.28s` (`0%` idle).
-- **Interactive Welcome Tour (`TourWindow.xaml`)** — 6-slide first-run tour accessible from the `?` pill button, tray menu, Preferences, or `pillora://tour`.
-- **Preferences (`PreferencesWindow.xaml`, `Ctrl+Alt+,`)** — Fluent 2 Mica settings covering Theme (`Pillora Pop`, `Obsidian Dock`, `Crystal`), Accent (`Adaptive` / `Coral` / `Mint` / `Sky` / `Amber` / `Violet`), Floating vs. Top-Docked, top gap, width, monitor picker, **Sound Effects (Master On/Off, `0–100%` volume, per-category toggles, live preview buttons)**, Living Light edge side, `.ics` feeds, Notes/Obsidian vault folder, Windows Hello locks, AirPods BLE watcher, Undo, Spaces opt-in, `pillora://` protocol, Start with Windows, and Reduce Motion.
-- **Sound Effects (`tools/generate_sfx.py`) & Icon (`tools/generate_icon.py`)** — 10 warm 44.1 kHz synthesized `.wav` cues played at ~2ms latency via WinMM `PlaySoundW` with in-memory PCM volume scaling + multi-size `pillora.ico`.
-- **Lock Screen Note:** Windows isolates the Lock Screen on the Secure Desktop for anti-spoofing security, so custom floating overlays cannot draw there. Windows natively renders GSMTC media controls, and PILLORA flashes Living Light on wake.
-
-## Global Shortcuts
-
-| Shortcut | Action |
+| Persona | Style |
 |---|---|
-| `Ctrl + Alt + Space` | Expand / collapse pill |
-| `Ctrl + Alt + V` | Open Clipboard History Board (OCR) |
-| `Ctrl + Alt + N` | Open Floating Markdown Note |
-| `Ctrl + Alt + Z` | Open Undo & Recents tab |
-| `Ctrl + Alt + F` | Start / pause Focus Timer |
-| `Ctrl + Alt + P` | Toggle Privacy Shield (hide from screen share) |
-| `Ctrl + Alt + ,` | Open Preferences |
+| **Pillora Pop** *(Default)* | Floating ink-glass capsule with adaptive album-art rim glow and playful spring motion |
+| **Obsidian Dock** | Pure matte black, flush to the top monitor edge for classic notch-style minimalism |
+| **Crystal** | Translucent frosted capsule that adapts cleanly to light and dark wallpapers |
 
-## Deep-Link Protocol (`pillora://`)
+## Living Light & Zero-Install Drop
 
-`pillora://expand` · `pillora://focus` · `pillora://today` · `pillora://shelf` · `pillora://drop?path=...` · `pillora://undo` · `pillora://devices` · `pillora://clipboard` · `pillora://note` · `pillora://privacy` · `pillora://light` · `pillora://tour` · `pillora://prefs`
+<p align="center">
+  <img src="./docs/assets/living-light.jpg" alt="Living Light edge glow and wireless Pillora Drop" width="100%" />
+</p>
 
-## Build & Run (CLI)
+- **Living Light** renders an on-demand, click-through edge-glow overlay on charging, wake, AirPods connect, or Focus completion — destroyed right after `1.28s` (**0% idle cost**).
+- **Pillora Drop** streams staged files over local Wi-Fi with a `128-bit` token and **scannable QR code** (`QRCoder`), discovers **LocalSend v2** peers (`224.0.0.167:53317`), and integrates with native **Windows Nearby Sharing**.
+
+## Capabilities (15 / 15)
+
+| Inside the Pill | Companion Windows & System |
+|---|---|
+| **Now Playing + Dual Player** — WinRT GSMTC (Spotify, Chrome, Edge, VLC), album art glow, waveform, scrubber & output switcher | **Clipboard History + OCR** (`Ctrl+Alt+V`) — event-driven `WM_CLIPBOARDUPDATE`, skips password managers, on-device `Windows.Media.Ocr`, Windows Hello lock |
+| **Today** — `.ics` calendar feeds (Google / Outlook / iCloud), 30m countdown, Meet/Zoom/Teams/Webex Join & mirrored toasts | **Floating Notes** (`Ctrl+Alt+N`) — always-on-top Markdown scratchpad synced to a local or Obsidian folder, pasted images & Windows Hello lock |
+| **Magnetic Shelf** — drag files onto the pill to hold a safe copy & drag back out to any app | **Preferences** (`Ctrl+Alt+,`) — live theme, accent, size, monitor, **sound effects (on/off, 0–100% volume, preview cues)** & privacy controls |
+| **Pillora Drop** — drag-to-split pocket, Wi-Fi QR link, LocalSend v2 discovery & Nearby Share | **Synthesized SFX Pack** — 10 warm tactile 44.1 kHz `.wav` cues played at ~2ms latency via WinMM `PlaySoundW` with in-memory volume scaling |
+| **Focus Timer** (`Ctrl+Alt+F`) — `15 / 25 / 50m` presets, `+5m`, keep-awake & gentle chimes | **Auto-Privacy Shield** (`Ctrl+Alt+P`) — `WDA_EXCLUDEFROMCAPTURE` hides PILLORA from Zoom, Teams, Discord, OBS & Snipping Tool |
+| **Devices & AirPods Rings** — `DEVPKEY_Bluetooth_Battery` + passive BLE `0x004C` L/R/Case decoder | **Living Light** — on-demand click-through edge shader pulse on power, wake, Focus & earbuds |
+| **Undo / Recents** (`Ctrl+Alt+Z`) — reopen closed apps & safely Put Back moved/trashed files | **Welcome Tour** — 6-slide interactive onboarding accessible from `?`, tray menu, or `pillora://tour` |
+| **Spaces** *(opt-in)* — `IVirtualDesktopManager` window list & desktop switching | **System HUDs** — Volume, DDC/CI external monitor brightness (`dxva2.dll`), battery & Caps Lock |
+
+> **Honest Lock Screen Note:** Windows isolates the Lock Screen on the Secure Desktop for anti-spoofing security, so custom overlays cannot draw there. Windows natively shows GSMTC media controls on the Lock Screen, and PILLORA welcomes you back with a Living Light pulse on wake.
+
+## Global Shortcuts & Deep Links
+
+| Shortcut | Action | Deep Link |
+|---|---|---|
+| `Ctrl + Alt + Space` | Expand / collapse pill | `pillora://expand` |
+| `Ctrl + Alt + V` | Open Clipboard History (OCR) | `pillora://clipboard` |
+| `Ctrl + Alt + N` | Open Floating Note | `pillora://note` |
+| `Ctrl + Alt + Z` | Open Undo & Recents | `pillora://undo` |
+| `Ctrl + Alt + F` | Start / pause Focus Timer | `pillora://focus` |
+| `Ctrl + Alt + P` | Toggle Privacy Shield | `pillora://privacy` |
+| `Ctrl + Alt + ,` | Open Preferences | `pillora://prefs` |
+
+Also supports: `pillora://today`, `pillora://shelf`, `pillora://drop?path=...`, `pillora://devices`, `pillora://light`, and `pillora://tour`.
+
+## Build & Install Locally
 
 ```powershell
-# Regenerate sound effects & icon (optional)
+# Optional: regenerate synthesized sound effects & multi-res pill icon
 python tools\generate_sfx.py
 python tools\generate_icon.py
 
-# Build
+# Build & run (Debug)
 dotnet build src\Pillora\Pillora.csproj -c Debug -p:Platform=x64 -p:RuntimeIdentifier=win-x64
 
-# Run
-.\src\Pillora\bin\x64\Debug\net9.0-windows10.0.19041.0\win-x64\Pillora.exe
+# Or publish a standalone Release build with Desktop & Start Menu shortcuts
+powershell -ExecutionPolicy Bypass -File tools\install-local.ps1
 ```
 
-*(Note: With per-user .NET 9 SDK, set `$dotnet = "$env:LOCALAPPDATA\Microsoft\dotnet\dotnet.exe"` and `$env:DOTNET_ROOT = "$env:LOCALAPPDATA\Microsoft\dotnet"`.)*
+## Research & Architecture Notes
+
+Foundational design research lives under [`research/`](./research/):
+
+1. **[01 — Veylit Deep Dive](./research/01-veylit-deep-dive.md)** — source-verified teardown of `code-savan/veylit` (v2.5.0)
+2. **[02 — Windows Architecture & Parity](./research/02-windows-architecture-and-parity.md)** — macOS → Windows 10/11 API mapping & honest OS boundaries
+3. **[03 — Competitive Landscape & Brand](./research/03-competitive-landscape-and-brand.md)** — positioning, visual pillars & phased roadmap
+
+---
+
+<div align="center">
+  <sub>Built natively for Windows 10 &amp; 11 · Zero accounts · Zero ads · Local-first</sub>
+</div>
