@@ -314,7 +314,7 @@ public sealed partial class PillWindow : Window
         };
 
         _focus.FocusChanged += () => { if (_tray is not null) _tray.IsFocusRunning = _focus.IsRunning; UpdateCompactView(); if (_isExpanded && _activeTab == "focus") RefreshFocusTab(); };
-        _focus.FocusCompleted += () => { ShowHud("\uE916", "Focus complete!", null, Color.FromArgb(255, 52, 211, 153)); _livingLight.Pulse(52, 211, 153, 56, 189, 248, playSound: false); };
+        _focus.FocusCompleted += () => { ShowHud("\uE916", "Focus complete", null, ResolveAccentColor()); _livingLight.Pulse(232, 106, 84, 86, 178, 228, playSound: false); };
 
         _privacy.ShieldChanged += (active, reason) =>
         {
@@ -332,7 +332,7 @@ public sealed partial class PillWindow : Window
         {
             _livingLight.Pulse(52, 211, 153, 56, 189, 248, playSound: false);
             _sound.Play(PilloraSound.DropReady);
-            ShowHud("\uE7F6", $"{ap.ModelName} · L:{(ap.LeftPercent>=0?ap.LeftPercent+"%":"?")} R:{(ap.RightPercent>=0?ap.RightPercent+"%":"?")}", null, Color.FromArgb(255, 52, 211, 153));
+            ShowHud("\uE7F6", $"{ap.ModelName} L {(ap.LeftPercent>=0?ap.LeftPercent+"%":"?")} R {(ap.RightPercent>=0?ap.RightPercent+"%":"?")}", null, ResolveAccentColor());
         };
         _today.TodayChanged += () => { UpdateCompactView(); if (_isExpanded && _activeTab == "today") RefreshTodayTab(); };
         _undo.UndoChanged += () => { if (_isExpanded && _activeTab == "undo") RefreshUndoTab(); };
@@ -416,76 +416,92 @@ public sealed partial class PillWindow : Window
         LeftFlare.Visibility = flareVis;
         RightFlare.Visibility = flareVis;
 
-        double bottomRadius = _isExpanded ? 22 : (_isDragSplit ? 18 : 14);
+        // Hallmark Restrained Palette (Tinted graphite H=250 + single signal accent)
+        var surfaceDark = Color.FromArgb(255, 14, 16, 20);       // #0E1014
+        var hairlineBrush = new SolidColorBrush(Color.FromArgb(255, 42, 47, 59)); // #2A2F3B
+        double bottomRadius = _isExpanded ? 18 : (_isDragSplit ? 14 : 11);
         var notchCorners = isDocked
             ? new CornerRadius(0, 0, bottomRadius, bottomRadius)
-            : new CornerRadius(_isExpanded ? 24 : 999);
+            : new CornerRadius(_isExpanded ? 14 : 999);
 
         SolidColorBrush surfaceBrush;
         if (s.Theme == PillPersona.ObsidianDock)
         {
-            surfaceBrush = new SolidColorBrush(Color.FromArgb(255, 5, 5, 7));
+            // Pure silent hardware notch: zero ambient halo at rest, crisp hairline only on shield/expansion
+            surfaceBrush = new SolidColorBrush(surfaceDark);
             PillBorder.Background = surfaceBrush;
             PillBorder.BorderBrush = _privacy.IsShieldActive
-                ? new SolidColorBrush(Color.FromArgb(145, 239, 68, 68))
-                : new SolidColorBrush(Color.FromArgb(isDocked ? (byte)0 : (byte)32, 255, 255, 255));
-            PillBorder.BorderThickness = isDocked ? new Thickness(0) : new Thickness(1);
+                ? new SolidColorBrush(Color.FromArgb(200, 232, 106, 84))
+                : hairlineBrush;
+            PillBorder.BorderThickness = isDocked
+                ? (_privacy.IsShieldActive ? new Thickness(1, 0, 1, 1) : new Thickness(0))
+                : new Thickness(1);
             PillBorder.CornerRadius = notchCorners;
-            PillGlowBorder.Opacity = (_isExpanded && s.ShowMediaArtworkGlow) ? 0.24 : 0.0;
-            PillGlowBorder.Background = new SolidColorBrush(Color.FromArgb(52, accent.R, accent.G, accent.B));
+            PillGlowBorder.Opacity = 0.0;
         }
         else if (s.Theme == PillPersona.Crystal)
         {
-            surfaceBrush = new SolidColorBrush(Color.FromArgb(204, 22, 27, 40));
+            surfaceBrush = new SolidColorBrush(Color.FromArgb(214, 23, 26, 33));
             PillBorder.Background = surfaceBrush;
-            PillBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(95, 255, 255, 255));
+            PillBorder.BorderBrush = new SolidColorBrush(Color.FromArgb(72, 242, 243, 245));
             PillBorder.BorderThickness = isDocked ? new Thickness(1, 0, 1, 1) : new Thickness(1);
             PillBorder.CornerRadius = notchCorners;
-            PillGlowBorder.Opacity = s.ShowMediaArtworkGlow ? 0.22 : 0.0;
-            PillGlowBorder.Background = new SolidColorBrush(Color.FromArgb(72, accent.R, accent.G, accent.B));
+            PillGlowBorder.Opacity = 0.0;
         }
         else // Glow Notch (PilloraPop)
         {
-            surfaceBrush = new SolidColorBrush(Color.FromArgb(242, 12, 14, 21));
+            surfaceBrush = new SolidColorBrush(surfaceDark);
             PillBorder.Background = surfaceBrush;
             PillBorder.BorderBrush = _privacy.IsShieldActive
-                ? new SolidColorBrush(Color.FromArgb(165, 239, 68, 68))
-                : new SolidColorBrush(Color.FromArgb(68, accent.R, accent.G, accent.B));
+                ? new SolidColorBrush(Color.FromArgb(200, 232, 106, 84))
+                : new SolidColorBrush(Color.FromArgb(95, accent.R, accent.G, accent.B));
             PillBorder.BorderThickness = isDocked ? new Thickness(1, 0, 1, 1) : new Thickness(1);
             PillBorder.CornerRadius = notchCorners;
-            PillGlowBorder.Opacity = s.ShowMediaArtworkGlow ? 0.34 : 0.08;
-            PillGlowBorder.Background = new SolidColorBrush(Color.FromArgb(62, accent.R, accent.G, accent.B));
+            PillGlowBorder.Opacity = (_isExpanded && s.ShowMediaArtworkGlow) ? 0.16 : 0.0;
+            PillGlowBorder.Background = new SolidColorBrush(Color.FromArgb(48, accent.R, accent.G, accent.B));
         }
 
-        // Sync concave shoulder flare fills to exact notch body surface!
+        // Sync concave shoulder flare fills to exact notch body surface
         LeftFlare.Fill = surfaceBrush;
         RightFlare.Fill = surfaceBrush;
 
-        // Compact hardware-notch resting width & padding
+        // Clean 4px-grid padding
         PillBorder.Padding = _isExpanded
-            ? new Thickness(18, 8, 18, 12)
-            : (isDocked ? new Thickness(16, 4, 16, 6) : new Thickness(12, 6, 12, 6));
+            ? new Thickness(18, 10, 18, 14)
+            : (isDocked ? new Thickness(14, 4, 14, 5) : new Thickness(14, 6, 14, 6));
         PillGlowBorder.CornerRadius = notchCorners;
 
-        PlayPauseBtn.Background = new SolidColorBrush(accent);
-        CompactDot.Background = _privacy.IsShieldActive ? new SolidColorBrush(Color.FromArgb(255, 239, 68, 68)) : new SolidColorBrush(accent);
-        CtrlSoundBtn.Content = s.SoundEnabled ? $"Sound: {(int)(s.SoundVolume * 100)}%" : "Sound: Off";
-        CtrlSyncLightBtn.Content = s.SoundSyncLightEnabled ? "Sync: On" : "Sync: Off";
+        // Single accent fill with high-contrast dark ink (#0E1014, >6:1 contrast!)
+        var accentBrush = new SolidColorBrush(accent);
+        PlayPauseBtn.Background = accentBrush;
+        PlayPauseBtn.Foreground = new SolidColorBrush(surfaceDark);
+        FocusStartBtn.Background = accentBrush;
+        FocusStartBtn.Foreground = new SolidColorBrush(surfaceDark);
+        QuickShieldBtn.Foreground = _privacy.IsShieldActive
+            ? accentBrush
+            : new SolidColorBrush(Color.FromArgb(255, 155, 162, 176));
+
+        CompactDot.Background = accentBrush;
+        CtrlSoundBtn.Content = s.SoundEnabled ? $"Sound {(int)(s.SoundVolume * 100)}%" : "Sound off";
+        CtrlSyncLightBtn.Content = s.SoundSyncLightEnabled ? "Sync on" : "Sync off";
         CtrlSyncLightBtn.Background = new SolidColorBrush(s.SoundSyncLightEnabled
-            ? Color.FromArgb(72, 52, 211, 153)
-            : Color.FromArgb(34, 255, 255, 255));
+            ? Color.FromArgb(255, 33, 37, 47)
+            : Color.FromArgb(255, 23, 26, 33));
+        CtrlSyncLightBtn.Foreground = s.SoundSyncLightEnabled
+            ? accentBrush
+            : new SolidColorBrush(Color.FromArgb(255, 242, 243, 245));
     }
 
     private Color ResolveAccentColor() => _settings.Current.Accent switch
     {
-        AccentMode.Coral => Color.FromArgb(255, 255, 107, 87),
-        AccentMode.Mint => Color.FromArgb(255, 52, 211, 153),
-        AccentMode.Sky => Color.FromArgb(255, 56, 189, 248),
-        AccentMode.Amber => Color.FromArgb(255, 251, 191, 36),
-        AccentMode.Violet => Color.FromArgb(255, 167, 139, 250),
+        AccentMode.Coral => Color.FromArgb(255, 232, 106, 84),  // Warm vermilion #E86A54
+        AccentMode.Mint => Color.FromArgb(255, 62, 198, 150),
+        AccentMode.Sky => Color.FromArgb(255, 86, 178, 228),
+        AccentMode.Amber => Color.FromArgb(255, 235, 180, 68),
+        AccentMode.Violet => Color.FromArgb(255, 164, 138, 235),
         _ => (_media.ActiveSession?.IsPlaying == true && _settings.Current.ShowMediaArtworkGlow)
             ? _media.ActiveSession.AccentColor
-            : Color.FromArgb(255, 255, 107, 87)
+            : Color.FromArgb(255, 232, 106, 84)
     };
 
     private void ToggleExpanded() { if (_isExpanded) Collapse(); else Expand(); }
@@ -522,18 +538,19 @@ public sealed partial class PillWindow : Window
         SyncWaveTimer();
     }
 
+    // Hallmark "brisk instrument" motion: fast, settled, zero rubbery bounce
     private void PlaySpringPop(bool grow)
     {
         if (_compositor is null || _pillVisual is null || _settings.Current.ReduceMotion) return;
         try
         {
-            double w = Math.Max(1, PillContainer.ActualWidth > 0 ? PillContainer.ActualWidth : 200);
+            double w = Math.Max(1, PillContainer.ActualWidth > 0 ? PillContainer.ActualWidth : 180);
             _pillVisual.CenterPoint = new Vector3((float)(w / 2.0), 0f, 0f);
             var spring = _compositor.CreateSpringVector3Animation();
-            spring.InitialValue = grow ? new Vector3(0.88f, 0.78f, 1f) : new Vector3(1.06f, 1.08f, 1f);
+            spring.InitialValue = grow ? new Vector3(0.95f, 0.90f, 1f) : new Vector3(1.02f, 1.03f, 1f);
             spring.FinalValue = Vector3.One;
-            spring.DampingRatio = grow ? 0.68f : 0.90f;
-            spring.Period = TimeSpan.FromMilliseconds(grow ? 78 : 65);
+            spring.DampingRatio = grow ? 0.92f : 0.99f;
+            spring.Period = TimeSpan.FromMilliseconds(grow ? 58 : 48);
             _pillVisual.StartAnimation("Scale", spring);
         }
         catch { }
@@ -545,37 +562,56 @@ public sealed partial class PillWindow : Window
         bool playing = active?.IsPlaying == true;
         bool focus = _focus.IsRunning;
         var soon = _today.NextSoonMeeting;
+        var accent = ResolveAccentColor();
 
         if (_privacy.IsShieldActive)
         {
-            CompactArtBorder.Visibility = Visibility.Collapsed; CompactDot.Visibility = Visibility.Visible;
-            CompactLeftText.Text = "Shields up"; IdleCenterBar.Visibility = Visibility.Collapsed;
-            CompactWave.Visibility = Visibility.Collapsed; CompactRightDot.Visibility = Visibility.Visible;
-            CompactRightDot.Background = new SolidColorBrush(Color.FromArgb(255, 239, 68, 68));
+            CompactArtBorder.Visibility = Visibility.Collapsed;
+            CompactDot.Visibility = Visibility.Visible;
+            CompactDot.Background = new SolidColorBrush(accent);
+            CompactLeftText.Text = "Hidden";
+            IdleCenterBar.Visibility = Visibility.Collapsed;
+            CompactWave.Visibility = Visibility.Collapsed;
+            CompactRightDot.Visibility = Visibility.Collapsed;
         }
         else if (playing && active is not null)
         {
             CompactArtBorder.Visibility = active.Artwork is not null ? Visibility.Visible : Visibility.Collapsed;
             CompactArtImage.Source = active.Artwork;
-            CompactDot.Visibility = active.Artwork is not null ? Visibility.Collapsed : Visibility.Visible;
-            CompactLeftText.Text = active.Title; IdleCenterBar.Visibility = Visibility.Collapsed;
-            CompactWave.Visibility = Visibility.Visible; CompactRightDot.Visibility = Visibility.Collapsed;
+            CompactDot.Visibility = Visibility.Collapsed;
+            CompactLeftText.Text = active.Title;
+            IdleCenterBar.Visibility = Visibility.Collapsed;
+            CompactWave.Visibility = Visibility.Visible;
+            CompactRightDot.Visibility = Visibility.Collapsed;
         }
         else if (soon is not null)
         {
-            CompactArtBorder.Visibility = Visibility.Collapsed; CompactDot.Visibility = Visibility.Visible;
-            CompactLeftText.Text = soon.IsLiveNow ? $"Live: {soon.Title}" : $"{soon.Title} in {soon.MinutesAway}m";
-            IdleCenterBar.Visibility = Visibility.Collapsed; CompactWave.Visibility = Visibility.Collapsed;
-            CompactRightDot.Visibility = Visibility.Visible;
-            CompactRightDot.Background = new SolidColorBrush(Color.FromArgb(255, 251, 191, 36));
+            CompactArtBorder.Visibility = Visibility.Collapsed;
+            CompactDot.Visibility = Visibility.Visible;
+            CompactDot.Background = new SolidColorBrush(accent);
+            CompactLeftText.Text = soon.IsLiveNow ? soon.Title : $"{soon.Title} in {soon.MinutesAway}m";
+            IdleCenterBar.Visibility = Visibility.Collapsed;
+            CompactWave.Visibility = Visibility.Collapsed;
+            CompactRightDot.Visibility = Visibility.Collapsed;
+        }
+        else if (focus)
+        {
+            CompactArtBorder.Visibility = Visibility.Collapsed;
+            CompactDot.Visibility = Visibility.Collapsed;
+            CompactLeftText.Text = "Focus";
+            IdleCenterBar.Visibility = Visibility.Collapsed;
+            CompactWave.Visibility = Visibility.Collapsed;
+            CompactRightDot.Visibility = Visibility.Collapsed;
         }
         else
         {
-            CompactArtBorder.Visibility = Visibility.Collapsed; CompactDot.Visibility = Visibility.Visible;
-            CompactLeftText.Text = focus ? "Focus" : "";
-            IdleCenterBar.Visibility = focus ? Visibility.Collapsed : Visibility.Visible;
-            CompactWave.Visibility = Visibility.Collapsed; CompactRightDot.Visibility = Visibility.Visible;
-            CompactRightDot.Background = new SolidColorBrush(Color.FromArgb(255, 52, 211, 153));
+            // Pure silent hardware notch at rest: zero decorative dots
+            CompactArtBorder.Visibility = Visibility.Collapsed;
+            CompactDot.Visibility = Visibility.Collapsed;
+            CompactLeftText.Text = "";
+            IdleCenterBar.Visibility = Visibility.Visible;
+            CompactWave.Visibility = Visibility.Collapsed;
+            CompactRightDot.Visibility = Visibility.Collapsed;
         }
 
         CompactTimerText.Visibility = focus ? Visibility.Visible : Visibility.Collapsed;
@@ -632,12 +668,16 @@ public sealed partial class PillWindow : Window
             (TabSpacesBtn, "spaces", SpacesTabPanel),
             (TabControlsBtn, "controls", ControlsTabPanel),
         };
+        var accent = ResolveAccentColor();
         foreach (var (btn, key, panel) in map)
         {
             bool on = key == _activeTab;
             panel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
-            btn.Background = new SolidColorBrush(on ? Color.FromArgb(62, 255, 255, 255) : Color.FromArgb(0, 0, 0, 0));
-            btn.Foreground = new SolidColorBrush(on ? Color.FromArgb(255, 246, 247, 251) : Color.FromArgb(180, 255, 255, 255));
+            btn.Background = new SolidColorBrush(Colors.Transparent);
+            btn.BorderBrush = new SolidColorBrush(on ? accent : Colors.Transparent);
+            btn.Foreground = new SolidColorBrush(on
+                ? Color.FromArgb(255, 242, 243, 245)
+                : Color.FromArgb(255, 155, 162, 176));
             btn.FontWeight = on ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
         }
 
@@ -660,8 +700,8 @@ public sealed partial class PillWindow : Window
         var active = _media.ActiveSession;
         if (active is null)
         {
-            MediaTitleText.Text = "Nothing playing right now";
-            MediaArtistText.Text = "Start Spotify, Chrome, or VLC to control it here";
+            MediaTitleText.Text = "No media playing";
+            MediaArtistText.Text = "Start Spotify, Chrome, or VLC.";
             MediaSourceBadge.Visibility = Visibility.Collapsed;
             MediaArtImage.Source = null; MediaPlaceholderIcon.Visibility = Visibility.Visible;
             MediaPosText.Text = "0:00"; MediaDurText.Text = "0:00";
@@ -686,7 +726,7 @@ public sealed partial class PillWindow : Window
             if (other is not null)
             {
                 _secondarySessionId = other.SessionId;
-                DualPlayerText.Text = $"{other.Title} · {other.AppName}";
+                DualPlayerText.Text = $"{other.Title} ({other.AppName})";
                 DualPlayBtn.Content = other.IsPlaying ? "Pause" : "Play";
                 DualPlayerBorder.Visibility = Visibility.Visible;
             }
@@ -723,11 +763,11 @@ public sealed partial class PillWindow : Window
             row.Children.Add(info);
             if (!string.IsNullOrEmpty(ev.JoinUrl))
             {
-                var joinBtn = new Button { Content = string.IsNullOrEmpty(ev.Platform) ? "Join" : ev.Platform, CornerRadius = new CornerRadius(6), Padding = new Thickness(11, 3, 11, 3), FontSize = 11, Background = new SolidColorBrush(Color.FromArgb(255, 52, 211, 153)), Foreground = new SolidColorBrush(Color.FromArgb(255, 5, 46, 22)), BorderThickness = new Thickness(0) };
+                var joinBtn = new Button { Content = string.IsNullOrEmpty(ev.Platform) ? "Join" : ev.Platform, CornerRadius = new CornerRadius(6), Padding = new Thickness(11, 3, 11, 3), FontSize = 11.5, Background = new SolidColorBrush(ResolveAccentColor()), Foreground = new SolidColorBrush(Color.FromArgb(255, 14, 16, 20)), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, BorderThickness = new Thickness(0) };
                 var url = ev.JoinUrl; joinBtn.Click += (_, _) => TodayService.OpenJoinUrl(url);
                 Grid.SetColumn(joinBtn, 1); row.Children.Add(joinBtn);
             }
-            TodayItemsPanel.Children.Add(new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 6, 10, 6), Background = new SolidColorBrush(Color.FromArgb(26, 255, 255, 255)), Child = row });
+            TodayItemsPanel.Children.Add(new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 7, 10, 7), Background = new SolidColorBrush(Color.FromArgb(255, 23, 26, 33)), Child = row });
         }
 
         foreach (var al in _today.RecentAlerts.Take(3))
@@ -744,10 +784,10 @@ public sealed partial class PillWindow : Window
     private void RefreshShelfTab()
     {
         ShelfItemsPanel.Children.Clear();
-        ShelfHeaderText.Text = _shelf.Items.Count == 0 ? "Shelf · Drop files onto pill" : $"Shelf · {_shelf.Items.Count} item(s) held";
+        ShelfHeaderText.Text = _shelf.Items.Count == 0 ? "Shelf" : $"Shelf ({_shelf.Items.Count})";
         if (_shelf.Items.Count == 0)
         {
-            ShelfItemsPanel.Children.Add(new TextBlock { Text = "Drag screenshots, PDFs, or folders onto the pill—originals stay untouched.", FontSize = 11.5, Foreground = new SolidColorBrush(Color.FromArgb(175, 255, 255, 255)), TextWrapping = TextWrapping.Wrap });
+            ShelfItemsPanel.Children.Add(new TextBlock { Text = "Drag files or folders onto the notch to keep a safe local copy.", FontSize = 12, Foreground = new SolidColorBrush(Color.FromArgb(255, 155, 162, 176)), TextWrapping = TextWrapping.Wrap });
             return;
         }
         foreach (var item in _shelf.Items.Take(8))
@@ -772,15 +812,15 @@ public sealed partial class PillWindow : Window
             g.Children.Add(text);
 
             var btns = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-            var openB = new Button { Content = "Open", CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 2, 8, 2), FontSize = 10.5, Background = new SolidColorBrush(Color.FromArgb(36, 255, 255, 255)), Foreground = new SolidColorBrush(Colors.White), BorderThickness = new Thickness(0) };
+            var openB = new Button { Content = "Open", CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 3, 8, 3), FontSize = 11, Background = new SolidColorBrush(Color.FromArgb(255, 33, 37, 47)), Foreground = new SolidColorBrush(Color.FromArgb(255, 242, 243, 245)), BorderThickness = new Thickness(0) };
             openB.Click += (_, _) => ShelfService.OpenItem(item);
-            var dropB = new Button { Content = "Drop", CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 2, 8, 2), FontSize = 10.5, Background = new SolidColorBrush(Color.FromArgb(65, 255, 107, 87)), Foreground = new SolidColorBrush(Colors.White), BorderThickness = new Thickness(0) };
+            var dropB = new Button { Content = "Drop", CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 3, 8, 3), FontSize = 11, Background = new SolidColorBrush(ResolveAccentColor()), Foreground = new SolidColorBrush(Color.FromArgb(255, 14, 16, 20)), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, BorderThickness = new Thickness(0) };
             dropB.Click += (_, _) => StageDropFile(File.Exists(item.StoredPath) ? item.StoredPath : item.OriginalPath);
-            var rmB = new Button { Content = "✕", CornerRadius = new CornerRadius(6), Padding = new Thickness(7, 2, 7, 2), FontSize = 10.5, Background = new SolidColorBrush(Color.FromArgb(24, 255, 255, 255)), Foreground = new SolidColorBrush(Colors.White), BorderThickness = new Thickness(0) };
+            var rmB = new Button { Content = "Remove", CornerRadius = new CornerRadius(6), Padding = new Thickness(7, 3, 7, 3), FontSize = 11, Background = new SolidColorBrush(Colors.Transparent), Foreground = new SolidColorBrush(Color.FromArgb(255, 155, 162, 176)), BorderThickness = new Thickness(0) };
             rmB.Click += (_, _) => _shelf.Remove(item.Id);
             btns.Children.Add(openB); btns.Children.Add(dropB); btns.Children.Add(rmB);
             Grid.SetColumn(btns, 1); g.Children.Add(btns);
-            ShelfItemsPanel.Children.Add(new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 6, 10, 6), Background = new SolidColorBrush(Color.FromArgb(26, 255, 255, 255)), Child = g });
+            ShelfItemsPanel.Children.Add(new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 6, 10, 6), Background = new SolidColorBrush(Color.FromArgb(255, 23, 26, 33)), Child = g });
         }
     }
 
@@ -815,9 +855,9 @@ public sealed partial class PillWindow : Window
         FocusTimeText.Text = _focus.FormattedRemaining;
         FocusProgressBar.Value = _focus.Progress * 100.0;
         FocusStartBtn.Content = _focus.IsRunning ? "Pause" : "Start";
-        FocusSubtitleText.Text = _focus.IsCompleted ? "Session finished — nice work!"
-            : _focus.IsRunning ? (_settings.Current.KeepAwakeDuringFocus ? $"{_settings.Current.PinnedFocusTask} · Keep awake on" : _settings.Current.PinnedFocusTask)
-            : $"{_settings.Current.PinnedFocusTask} · Ready when you are";
+        FocusSubtitleText.Text = _focus.IsCompleted ? "Session complete."
+            : _focus.IsRunning ? (_settings.Current.KeepAwakeDuringFocus ? $"{_settings.Current.PinnedFocusTask}, screen kept awake" : _settings.Current.PinnedFocusTask)
+            : "Ready";
     }
 
     private void RefreshDevicesTab()
@@ -835,15 +875,15 @@ public sealed partial class PillWindow : Window
         DevicesListPanel.Children.Clear();
         if (_devices.Devices.Count == 0 && _devices.AirPods is null)
         {
-            DevicesListPanel.Children.Add(new TextBlock { Text = "Open your AirPods lid nearby or connect a Bluetooth headset/mouse to view battery levels.", FontSize = 11.5, Foreground = new SolidColorBrush(Color.FromArgb(175, 255, 255, 255)), TextWrapping = TextWrapping.Wrap });
+            DevicesListPanel.Children.Add(new TextBlock { Text = "Open AirPods nearby or connect a Bluetooth headset to read battery levels.", FontSize = 12, Foreground = new SolidColorBrush(Color.FromArgb(255, 155, 162, 176)), TextWrapping = TextWrapping.Wrap });
             return;
         }
         foreach (var d in _devices.Devices.Take(6))
         {
             var g = new Grid();
-            g.Children.Add(new TextBlock { Text = d.Name, FontSize = 12, Foreground = new SolidColorBrush(Colors.White), TextTrimming = TextTrimming.CharacterEllipsis });
-            g.Children.Add(new TextBlock { Text = d.BatteryPercent >= 0 ? $"{d.BatteryPercent}%" : (d.IsConnected ? "Connected" : ""), FontSize = 12, FontFamily = new FontFamily("Cascadia Mono, Consolas"), Foreground = new SolidColorBrush(Color.FromArgb(255, 52, 211, 153)), HorizontalAlignment = HorizontalAlignment.Right });
-            DevicesListPanel.Children.Add(new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 6, 10, 6), Background = new SolidColorBrush(Color.FromArgb(24, 255, 255, 255)), Child = g });
+            g.Children.Add(new TextBlock { Text = d.Name, FontSize = 12, Foreground = new SolidColorBrush(Color.FromArgb(255, 242, 243, 245)), TextTrimming = TextTrimming.CharacterEllipsis });
+            g.Children.Add(new TextBlock { Text = d.BatteryPercent >= 0 ? $"{d.BatteryPercent}%" : (d.IsConnected ? "Connected" : ""), FontSize = 12, FontFamily = new FontFamily("Cascadia Mono, Consolas"), Foreground = new SolidColorBrush(Color.FromArgb(255, 155, 162, 176)), HorizontalAlignment = HorizontalAlignment.Right });
+            DevicesListPanel.Children.Add(new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 6, 10, 6), Background = new SolidColorBrush(Color.FromArgb(255, 23, 26, 33)), Child = g });
         }
     }
 
@@ -862,10 +902,10 @@ public sealed partial class PillWindow : Window
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var label = item.Kind == UndoItemKind.ClosedApp ? $"Quit: {item.Title}" : (item.Kind == UndoItemKind.Trashed ? $"Trashed: {item.Title}" : item.Title);
             g.Children.Add(new TextBlock { Text = label, FontSize = 12, Foreground = new SolidColorBrush(Colors.White), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
-            var act = new Button { Content = item.Kind == UndoItemKind.ClosedApp ? "Reopen" : "Put back", CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 2, 10, 2), FontSize = 11, Background = new SolidColorBrush(Color.FromArgb(255, 167, 139, 250)), Foreground = new SolidColorBrush(Color.FromArgb(255, 30, 27, 75)), BorderThickness = new Thickness(0) };
-            act.Click += (_, _) => { _undo.Restore(item, out var msg); _sound.Play(PilloraSound.Tick); ShowHud("\uE7A7", msg, null, Color.FromArgb(255, 167, 139, 250)); RefreshUndoTab(); };
+            var act = new Button { Content = item.Kind == UndoItemKind.ClosedApp ? "Reopen" : "Put back", CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 3, 10, 3), FontSize = 11.5, Background = new SolidColorBrush(ResolveAccentColor()), Foreground = new SolidColorBrush(Color.FromArgb(255, 14, 16, 20)), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, BorderThickness = new Thickness(0) };
+            act.Click += (_, _) => { _undo.Restore(item, out var msg); _sound.Play(PilloraSound.Tick); ShowHud("\uE7A7", msg, null, Color.FromArgb(255, 242, 243, 245)); RefreshUndoTab(); };
             Grid.SetColumn(act, 1); g.Children.Add(act);
-            UndoItemsPanel.Children.Add(new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 5, 10, 5), Background = new SolidColorBrush(Color.FromArgb(24, 255, 255, 255)), Child = g });
+            UndoItemsPanel.Children.Add(new Border { CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 6, 10, 6), Background = new SolidColorBrush(Color.FromArgb(255, 23, 26, 33)), Child = g });
         }
     }
 
@@ -877,11 +917,12 @@ public sealed partial class PillWindow : Window
             var btn = new Button
             {
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
-                CornerRadius = new CornerRadius(9), Padding = new Thickness(10, 5, 10, 5), BorderThickness = new Thickness(0),
-                Background = new SolidColorBrush(w.OnCurrentDesktop ? Color.FromArgb(46, 56, 189, 248) : Color.FromArgb(18, 255, 255, 255)),
-                Foreground = new SolidColorBrush(Colors.White),
-                Content = (w.OnCurrentDesktop ? "●  " : "○  ") + (w.Title.Length > 48 ? w.Title[..48] + "…" : w.Title),
-                FontSize = 11.5
+                CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 6, 10, 6), BorderThickness = new Thickness(w.OnCurrentDesktop ? 2 : 0, 0, 0, 0),
+                BorderBrush = new SolidColorBrush(ResolveAccentColor()),
+                Background = new SolidColorBrush(Color.FromArgb(255, 23, 26, 33)),
+                Foreground = new SolidColorBrush(w.OnCurrentDesktop ? Color.FromArgb(255, 242, 243, 245) : Color.FromArgb(255, 155, 162, 176)),
+                Content = w.Title.Length > 52 ? w.Title[..52] + "…" : w.Title,
+                FontSize = 12
             };
             var hwnd = w.Hwnd; btn.Click += (_, _) => { DesktopsService.FocusWindow(hwnd); _sound.Play(PilloraSound.Tick); };
             SpacesWindowsPanel.Children.Add(btn);
@@ -905,10 +946,12 @@ public sealed partial class PillWindow : Window
             var btn = new Button
             {
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
-                CornerRadius = new CornerRadius(9), Padding = new Thickness(10, 5, 10, 5), BorderThickness = new Thickness(0),
-                Background = new SolidColorBrush(dev.IsDefault ? Color.FromArgb(62, 56, 189, 248) : Color.FromArgb(20, 255, 255, 255)),
-                Foreground = new SolidColorBrush(Colors.White),
-                Content = dev.IsDefault ? $"●  {dev.Name}" : $"○  {dev.Name}", FontSize = 11.5, Tag = dev.Id
+                CornerRadius = new CornerRadius(6), Padding = new Thickness(10, 6, 10, 6),
+                BorderThickness = new Thickness(dev.IsDefault ? 2 : 0, 0, 0, 0),
+                BorderBrush = new SolidColorBrush(ResolveAccentColor()),
+                Background = new SolidColorBrush(Color.FromArgb(255, 23, 26, 33)),
+                Foreground = new SolidColorBrush(dev.IsDefault ? Color.FromArgb(255, 242, 243, 245) : Color.FromArgb(255, 155, 162, 176)),
+                Content = dev.Name, FontSize = 12, Tag = dev.Id
             };
             btn.Click += (s, _) => { if (s is Button c && c.Tag is string id) { _audio.SetDefaultOutputDevice(id); _sound.Play(PilloraSound.Tick); RefreshControlsTab(); } };
             OutputDevicesPanel.Children.Add(btn);

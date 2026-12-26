@@ -9,6 +9,15 @@
         <winuiex:TransparentTintBackdrop />
     </Window.SystemBackdrop>
 
+    <!--
+        Hallmark Design System (Pillora Notch)
+        Posture: Restrained (accent < 5% of notch surface)
+        Character: Brisk instrument (settled spring, zero rubbery bounce)
+        Palette: Tinted graphite H=250 (Surface #0E1014, Surface-2 #171A21, Hairline #2A2F3B, Ink #F2F3F5, Muted #9BA2B0, Signal #E86A54)
+        Radii: Concentric (outer 18/12, inner art/card 8, control 6, track 2)
+        Spacing: 4px base grid (8 / 12 / 16 / 20)
+        Copy: Plain tool nouns, zero em-dashes, zero exclamation marks, zero decorative dots
+    -->
     <Grid x:Name="RootCanvas" Background="{x:Null}">
         <Grid x:Name="PillContainer"
               HorizontalAlignment="Center"
@@ -28,305 +37,356 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!-- Left Concave Notch Shoulder Flare (flush with top monitor bezel) -->
+            <!-- Left concave shoulder flare (12x12 C1 quarter-arc flush at y=0) -->
             <Path x:Name="LeftFlare"
                   Grid.Column="0"
-                  Width="14"
-                  Height="14"
+                  Width="12"
+                  Height="12"
                   VerticalAlignment="Top"
                   HorizontalAlignment="Right"
-                  Fill="#FF050507"
+                  Fill="#FF0E1014"
                   IsHitTestVisible="False"
-                  Data="M 0,0 L 14,0 L 14,14 A 14,14 0 0 0 0,0 Z" />
+                  Data="M 0,0 L 12,0 L 12,12 A 12,12 0 0 0 0,0 Z" />
 
-            <!-- Subtle Ambient Glow Halo (directly beneath the notch body) -->
+            <!-- Ambient glow border retained strictly off at rest (enabled only on Glow style / playing media) -->
             <Border x:Name="PillGlowBorder"
                     Grid.Column="1"
-                    CornerRadius="0,0,22,22"
+                    CornerRadius="0,0,18,18"
                     Opacity="0.0"
-                    Margin="6,0,6,-5"
+                    Margin="8,0,8,-2"
                     IsHitTestVisible="False" />
 
-            <!-- Primary Sculpted Notch Surface -->
+            <!-- Primary sculpted notch body -->
             <Border x:Name="PillBorder"
                     Grid.Column="1"
-                    CornerRadius="0,0,14,14"
+                    CornerRadius="0,0,12,12"
                     BorderThickness="0"
-                    Background="#FF050507"
-                    BorderBrush="#1FFFFFFF"
-                    Padding="16,5,16,7">
+                    Background="#FF0E1014"
+                    BorderBrush="#FF2A2F3B"
+                    Padding="16,4,16,5">
 
                 <Grid>
-                    <!-- COMPACT / IDLE VIEW -->
-                    <Grid x:Name="CompactView" MinHeight="22" ColumnSpacing="10">
+                    <!-- COMPACT / RESTING VIEW: Quiet, pure hardware cutout (zero decorative dots) -->
+                    <Grid x:Name="CompactView" MinWidth="112" MinHeight="18" ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="7" VerticalAlignment="Center">
-                            <Grid Width="20" Height="20" VerticalAlignment="Center">
-                                <Border x:Name="CompactDot" Width="8" Height="8" CornerRadius="999" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#FFFF6B57" />
-                                <Border x:Name="CompactArtBorder" Width="20" Height="20" CornerRadius="6" Visibility="Collapsed" Background="#22FFFFFF">
-                                    <Image x:Name="CompactArtImage" Stretch="UniformToFill" />
-                                </Border>
-                            </Grid>
-                            <TextBlock x:Name="CompactLeftText" Text="" FontSize="12" FontWeight="SemiBold" Foreground="#FFF6F7FB" MaxWidth="145" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <!-- Left live signal (only shown when media, meeting, focus, or privacy is active) -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Border x:Name="CompactArtBorder"
+                                    Width="18" Height="18"
+                                    CornerRadius="4"
+                                    Visibility="Collapsed"
+                                    Background="#FF171A21">
+                                <Image x:Name="CompactArtImage" Stretch="UniformToFill" />
+                            </Border>
+                            <!-- Functional live-state indicator (hidden when idle!) -->
+                            <Border x:Name="CompactDot"
+                                    Width="6" Height="6"
+                                    CornerRadius="999"
+                                    Visibility="Collapsed"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Background="#FFE86A54" />
+                            <TextBlock x:Name="CompactLeftText"
+                                       Text=""
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="#FFF2F3F5"
+                                       MaxWidth="156"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
                         </StackPanel>
 
-                        <Border x:Name="IdleCenterBar" Grid.Column="1" Width="24" Height="2" CornerRadius="1" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#55FFFFFF" />
+                        <!-- Minimal whisper hairline when completely idle -->
+                        <Border x:Name="IdleCenterBar"
+                                Grid.Column="1"
+                                Width="20" Height="2"
+                                CornerRadius="1"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                Background="#FF2A2F3B" />
 
+                        <!-- Right live telemetry (timer or active audio bars) -->
                         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                            <TextBlock x:Name="CompactTimerText" Text="25:00" FontSize="12" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" Foreground="#FF34D399" Visibility="Collapsed" VerticalAlignment="Center" />
-                            <StackPanel x:Name="CompactWave" Orientation="Horizontal" Spacing="2" Height="14" Visibility="Collapsed" VerticalAlignment="Center">
-                                <Rectangle x:Name="Cw1" Width="2.5" Height="6" RadiusX="1.2" RadiusY="1.2" Fill="#FFFF8F7A" VerticalAlignment="Center" />
-                                <Rectangle x:Name="Cw2" Width="2.5" Height="12" RadiusX="1.2" RadiusY="1.2" Fill="#FFFBBF24" VerticalAlignment="Center" />
-                                <Rectangle x:Name="Cw3" Width="2.5" Height="8" RadiusX="1.2" RadiusY="1.2" Fill="#FFFF8F7A" VerticalAlignment="Center" />
-                                <Rectangle x:Name="Cw4" Width="2.5" Height="11" RadiusX="1.2" RadiusY="1.2" Fill="#FFFBBF24" VerticalAlignment="Center" />
+                            <TextBlock x:Name="CompactTimerText"
+                                       Text="25:00"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       FontFamily="Cascadia Mono, Consolas"
+                                       Foreground="#FFF2F3F5"
+                                       Visibility="Collapsed"
+                                       VerticalAlignment="Center" />
+                            <StackPanel x:Name="CompactWave"
+                                        Orientation="Horizontal"
+                                        Spacing="2"
+                                        Height="12"
+                                        Visibility="Collapsed"
+                                        VerticalAlignment="Center">
+                                <Rectangle x:Name="Cw1" Width="2" Height="5" RadiusX="1" RadiusY="1" Fill="#FFF2F3F5" VerticalAlignment="Center" />
+                                <Rectangle x:Name="Cw2" Width="2" Height="10" RadiusX="1" RadiusY="1" Fill="#FFF2F3F5" VerticalAlignment="Center" />
+                                <Rectangle x:Name="Cw3" Width="2" Height="7" RadiusX="1" RadiusY="1" Fill="#FF9BA2B0" VerticalAlignment="Center" />
+                                <Rectangle x:Name="Cw4" Width="2" Height="9" RadiusX="1" RadiusY="1" Fill="#FFE86A54" VerticalAlignment="Center" />
                             </StackPanel>
-                            <Border x:Name="CompactRightDot" Width="7" Height="7" CornerRadius="999" Background="#FF34D399" VerticalAlignment="Center" />
+                            <Border x:Name="CompactRightDot"
+                                    Width="6" Height="6"
+                                    CornerRadius="999"
+                                    Visibility="Collapsed"
+                                    Background="#FFE86A54"
+                                    VerticalAlignment="Center" />
                         </StackPanel>
                     </Grid>
 
-                    <!-- DRAG-TO-PILL SPLIT TARGET (SHELF | DROP) -->
-                    <Grid x:Name="DragSplitView" Visibility="Collapsed" Width="460" Height="78" ColumnSpacing="10">
+                    <!-- DRAG-TO-NOTCH SPLIT POCKETS (Shelf | Drop) -->
+                    <Grid x:Name="DragSplitView" Visibility="Collapsed" Width="448" Height="76" ColumnSpacing="10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Grid.Column="0" CornerRadius="9" Background="#2638BDF8" BorderBrush="#9938BDF8" BorderThickness="1.5" AllowDrop="True" DragOver="DropPocket_DragOver" Drop="ShelfPocket_Drop">
+                        <Border Grid.Column="0" CornerRadius="8" Background="#FF171A21" BorderBrush="#FF3A4152" BorderThickness="1" AllowDrop="True" DragOver="DropPocket_DragOver" Drop="ShelfPocket_Drop">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
-                                <FontIcon Glyph="&#xE898;" FontSize="18" Foreground="#FF7DD3FC" HorizontalAlignment="Center" />
-                                <TextBlock Text="Shelf" FontSize="13" FontWeight="Bold" Foreground="#FFF6F7FB" HorizontalAlignment="Center" />
-                                <TextBlock Text="Hold to drag out later" FontSize="11" Foreground="#CCFFFFFF" HorizontalAlignment="Center" />
+                                <FontIcon Glyph="&#xE898;" FontSize="15" Foreground="#FFF2F3F5" HorizontalAlignment="Center" />
+                                <TextBlock Text="Shelf" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFF2F3F5" HorizontalAlignment="Center" />
+                                <TextBlock Text="Keep copy locally" FontSize="11" Foreground="#FF9BA2B0" HorizontalAlignment="Center" />
                             </StackPanel>
                         </Border>
-                        <Border Grid.Column="1" CornerRadius="9" Background="#2CFF6B57" BorderBrush="#B3FF6B57" BorderThickness="1.5" AllowDrop="True" DragOver="DropPocket_DragOver" Drop="DropPocket_Drop">
+                        <Border Grid.Column="1" CornerRadius="8" Background="#FF171A21" BorderBrush="#FFE86A54" BorderThickness="1" AllowDrop="True" DragOver="DropPocket_DragOver" Drop="DropPocket_Drop">
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="2">
-                                <FontIcon Glyph="&#xE72D;" FontSize="18" Foreground="#FFFFA699" HorizontalAlignment="Center" />
-                                <TextBlock Text="Drop" FontSize="13" FontWeight="Bold" Foreground="#FFF6F7FB" HorizontalAlignment="Center" />
-                                <TextBlock Text="QR · LocalSend · Nearby" FontSize="11" Foreground="#CCFFFFFF" HorizontalAlignment="Center" />
+                                <FontIcon Glyph="&#xE72D;" FontSize="15" Foreground="#FFE86A54" HorizontalAlignment="Center" />
+                                <TextBlock Text="Drop" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFF2F3F5" HorizontalAlignment="Center" />
+                                <TextBlock Text="Share over Wi-Fi or QR" FontSize="11" Foreground="#FF9BA2B0" HorizontalAlignment="Center" />
                             </StackPanel>
                         </Border>
                     </Grid>
 
-                    <!-- TRANSIENT HUD PEEK VIEW -->
-                    <Grid x:Name="HudView" Visibility="Collapsed" MinWidth="260" Height="30" ColumnSpacing="10">
+                    <!-- TRANSIENT HUD PEEK -->
+                    <Grid x:Name="HudView" Visibility="Collapsed" MinWidth="260" Height="28" ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="HudGlyph" Grid.Column="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE767;" FontSize="15" Foreground="#FF38BDF8" VerticalAlignment="Center" />
-                        <Grid Grid.Column="1" VerticalAlignment="Center" MinWidth="135">
-                            <StackPanel x:Name="HudBarPanel"><ProgressBar x:Name="HudProgress" Minimum="0" Maximum="100" Value="50" Height="5" CornerRadius="2" Foreground="#FF38BDF8" Background="#33FFFFFF" /></StackPanel>
-                            <TextBlock x:Name="HudMessageText" Visibility="Collapsed" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFF6F7FB" TextTrimming="CharacterEllipsis" />
+                        <TextBlock x:Name="HudGlyph" Grid.Column="0" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE767;" FontSize="14" Foreground="#FFF2F3F5" VerticalAlignment="Center" />
+                        <Grid Grid.Column="1" VerticalAlignment="Center" MinWidth="136">
+                            <StackPanel x:Name="HudBarPanel">
+                                <ProgressBar x:Name="HudProgress" Minimum="0" Maximum="100" Value="50" Height="3" CornerRadius="1.5" Foreground="#FFF2F3F5" Background="#FF2A2F3B" />
+                            </StackPanel>
+                            <TextBlock x:Name="HudMessageText" Visibility="Collapsed" FontSize="12" FontWeight="SemiBold" Foreground="#FFF2F3F5" TextTrimming="CharacterEllipsis" />
                         </Grid>
-                        <TextBlock x:Name="HudValueText" Grid.Column="2" Text="50%" FontSize="12" FontWeight="Bold" FontFamily="Cascadia Mono, Consolas" Foreground="#FFF6F7FB" VerticalAlignment="Center" />
+                        <TextBlock x:Name="HudValueText" Grid.Column="2" Text="50%" FontSize="11.5" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" Foreground="#FF9BA2B0" VerticalAlignment="Center" />
                     </Grid>
 
-                    <!-- EXPANDED VIEW -->
-                    <StackPanel x:Name="ExpandedView" Visibility="Collapsed" Width="540" Spacing="10" Margin="3,2,3,3">
-                        <!-- Tab Bar -->
-                        <Grid ColumnSpacing="6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border CornerRadius="9" Background="#12FFFFFF" Padding="2"><ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden">
-                                <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-                                    <Button x:Name="TabMediaBtn" Click="TabBtn_Click" Tag="media" Content="Media" CornerRadius="7" Padding="9,4" FontSize="11.5" BorderThickness="0" />
-                                    <Button x:Name="TabTodayBtn" Click="TabBtn_Click" Tag="today" Content="Today" CornerRadius="7" Padding="9,4" FontSize="11.5" BorderThickness="0" />
-                                    <Button x:Name="TabShelfBtn" Click="TabBtn_Click" Tag="shelf" Content="Shelf" CornerRadius="7" Padding="9,4" FontSize="11.5" BorderThickness="0" />
-                                    <Button x:Name="TabDropBtn" Click="TabBtn_Click" Tag="drop" Content="Drop" CornerRadius="7" Padding="9,4" FontSize="11.5" BorderThickness="0" />
-                                    <Button x:Name="TabFocusBtn" Click="TabBtn_Click" Tag="focus" Content="Focus" CornerRadius="7" Padding="9,4" FontSize="11.5" BorderThickness="0" />
-                                    <Button x:Name="TabDevicesBtn" Click="TabBtn_Click" Tag="devices" Content="Devices" CornerRadius="7" Padding="9,4" FontSize="11.5" BorderThickness="0" />
-                                    <Button x:Name="TabUndoBtn" Click="TabBtn_Click" Tag="undo" Content="Undo" CornerRadius="7" Padding="9,4" FontSize="11.5" BorderThickness="0" />
-                                    <Button x:Name="TabSpacesBtn" Click="TabBtn_Click" Tag="spaces" Content="Spaces" CornerRadius="7" Padding="9,4" FontSize="11.5" BorderThickness="0" />
-                                    <Button x:Name="TabControlsBtn" Click="TabBtn_Click" Tag="controls" Content="More" CornerRadius="7" Padding="9,4" FontSize="11.5" BorderThickness="0" />
+                    <!-- EXPANDED INSTRUMENT VIEW -->
+                    <StackPanel x:Name="ExpandedView" Visibility="Collapsed" Width="536" Spacing="14" Margin="0,2,0,2">
+
+                        <!-- Top Chrome: Hairline-underlined tabs + quiet icon actions -->
+                        <Border BorderBrush="#FF2A2F3B" BorderThickness="0,0,0,1" Padding="0,0,0,8">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Hidden">
+                                    <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                        <Button x:Name="TabMediaBtn" Click="TabBtn_Click" Tag="media" Content="Media" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabTodayBtn" Click="TabBtn_Click" Tag="today" Content="Today" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabShelfBtn" Click="TabBtn_Click" Tag="shelf" Content="Shelf" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabDropBtn" Click="TabBtn_Click" Tag="drop" Content="Drop" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabFocusBtn" Click="TabBtn_Click" Tag="focus" Content="Focus" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabDevicesBtn" Click="TabBtn_Click" Tag="devices" Content="Devices" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabUndoBtn" Click="TabBtn_Click" Tag="undo" Content="Undo" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabSpacesBtn" Click="TabBtn_Click" Tag="spaces" Content="Spaces" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
+                                        <Button x:Name="TabControlsBtn" Click="TabBtn_Click" Tag="controls" Content="More" CornerRadius="6" Padding="8,4" FontSize="12" Background="Transparent" BorderThickness="0,0,0,2" />
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                    <Button x:Name="QuickShieldBtn" Click="QuickShieldBtn_Click" ToolTipService.ToolTip="Privacy Shield (Ctrl+Alt+P)" CornerRadius="6" Width="28" Height="28" Padding="0" Background="Transparent" Foreground="#FF9BA2B0" BorderThickness="0"><FontIcon Glyph="&#xE72E;" FontSize="12" /></Button>
+                                    <Button Click="QuickPrefsBtn_Click" ToolTipService.ToolTip="Preferences (Ctrl+Alt+,)" CornerRadius="6" Width="28" Height="28" Padding="0" Background="Transparent" Foreground="#FF9BA2B0" BorderThickness="0"><FontIcon Glyph="&#xE713;" FontSize="12" /></Button>
+                                    <Button Click="QuickCollapseBtn_Click" ToolTipService.ToolTip="Collapse" CornerRadius="6" Width="28" Height="28" Padding="0" Background="Transparent" Foreground="#FF9BA2B0" BorderThickness="0"><FontIcon Glyph="&#xE70E;" FontSize="11" /></Button>
                                 </StackPanel>
-                            </ScrollViewer></Border>
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
-                                <Button Click="QuickShieldBtn_Click" ToolTipService.ToolTip="Privacy Shield (Ctrl+Alt+P)" CornerRadius="7" Width="26" Height="26" Padding="0" Background="#1AFFFFFF" Foreground="#FFF6F7FB" BorderThickness="0"><FontIcon Glyph="&#xE72E;" FontSize="11" /></Button>
-                                <Button Click="QuickPrefsBtn_Click" ToolTipService.ToolTip="Preferences (Ctrl+Alt+,)" CornerRadius="7" Width="26" Height="26" Padding="0" Background="#1AFFFFFF" Foreground="#FFF6F7FB" BorderThickness="0"><FontIcon Glyph="&#xE713;" FontSize="11" /></Button>
-                                <Button Click="QuickCollapseBtn_Click" ToolTipService.ToolTip="Collapse" CornerRadius="7" Width="26" Height="26" Padding="0" Background="#1AFFFFFF" Foreground="#FFF6F7FB" BorderThickness="0"><FontIcon Glyph="&#xE70E;" FontSize="10" /></Button>
-                            </StackPanel>
-                        </Grid>
+                            </Grid>
+                        </Border>
 
                         <!-- TAB 1: MEDIA -->
-                        <StackPanel x:Name="MediaTabPanel" Spacing="10">
-                            <Grid ColumnSpacing="12">
+                        <StackPanel x:Name="MediaTabPanel" Spacing="12">
+                            <Grid ColumnSpacing="14">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <Border Width="54" Height="54" CornerRadius="10" Background="#22FFFFFF">
+                                <Border Width="52" Height="52" CornerRadius="8" Background="#FF171A21">
                                     <Grid>
-                                        <FontIcon x:Name="MediaPlaceholderIcon" Glyph="&#xE8D6;" FontSize="22" Foreground="#CCFFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <FontIcon x:Name="MediaPlaceholderIcon" Glyph="&#xE8D6;" FontSize="20" Foreground="#FF9BA2B0" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         <Image x:Name="MediaArtImage" Stretch="UniformToFill" />
                                     </Grid>
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <TextBlock x:Name="MediaTitleText" Text="Nothing playing right now" FontSize="14" FontWeight="Bold" Foreground="#FFF6F7FB" MaxWidth="265" TextTrimming="CharacterEllipsis" />
-                                        <Border x:Name="MediaSourceBadge" Visibility="Collapsed" CornerRadius="5" Padding="6,1" Background="#26FFFFFF" VerticalAlignment="Center">
-                                            <TextBlock x:Name="MediaSourceText" Text="Spotify" FontSize="10.5" Foreground="#EEFFFFFF" />
+                                    <TextBlock x:Name="MediaTitleText" Text="No media playing" FontSize="14.5" FontWeight="SemiBold" Foreground="#FFF2F3F5" TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock x:Name="MediaArtistText" Text="Start Spotify, Chrome, or VLC." FontSize="12" Foreground="#FF9BA2B0" TextTrimming="CharacterEllipsis" MaxWidth="260" />
+                                        <Border x:Name="MediaSourceBadge" Visibility="Collapsed" CornerRadius="4" Padding="5,1" Background="#FF171A21" VerticalAlignment="Center">
+                                            <TextBlock x:Name="MediaSourceText" Text="Spotify" FontSize="11" Foreground="#FF9BA2B0" />
                                         </Border>
                                     </StackPanel>
-                                    <TextBlock x:Name="MediaArtistText" Text="Play Spotify, Chrome, or VLC to light up the pill" FontSize="12" Foreground="#B3FFFFFF" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
-                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3" Height="22" VerticalAlignment="Center">
-                                    <Rectangle x:Name="Ew1" Width="3" Height="7" RadiusX="1.5" RadiusY="1.5" Fill="#FFFF8F7A" VerticalAlignment="Center" />
-                                    <Rectangle x:Name="Ew2" Width="3" Height="18" RadiusX="1.5" RadiusY="1.5" Fill="#FFFBBF24" VerticalAlignment="Center" />
-                                    <Rectangle x:Name="Ew3" Width="3" Height="12" RadiusX="1.5" RadiusY="1.5" Fill="#FFFF8F7A" VerticalAlignment="Center" />
-                                    <Rectangle x:Name="Ew4" Width="3" Height="16" RadiusX="1.5" RadiusY="1.5" Fill="#FFFB7185" VerticalAlignment="Center" />
-                                    <Rectangle x:Name="Ew5" Width="3" Height="9" RadiusX="1.5" RadiusY="1.5" Fill="#FFFBBF24" VerticalAlignment="Center" />
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3" Height="20" VerticalAlignment="Center">
+                                    <Rectangle x:Name="Ew1" Width="2" Height="6" RadiusX="1" RadiusY="1" Fill="#FF9BA2B0" VerticalAlignment="Center" />
+                                    <Rectangle x:Name="Ew2" Width="2" Height="16" RadiusX="1" RadiusY="1" Fill="#FFF2F3F5" VerticalAlignment="Center" />
+                                    <Rectangle x:Name="Ew3" Width="2" Height="10" RadiusX="1" RadiusY="1" Fill="#FFF2F3F5" VerticalAlignment="Center" />
+                                    <Rectangle x:Name="Ew4" Width="2" Height="14" RadiusX="1" RadiusY="1" Fill="#FFE86A54" VerticalAlignment="Center" />
+                                    <Rectangle x:Name="Ew5" Width="2" Height="7" RadiusX="1" RadiusY="1" Fill="#FF9BA2B0" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Grid>
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <TextBlock x:Name="MediaPosText" Text="0:00" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="#99FFFFFF" VerticalAlignment="Center" />
-                                <Slider x:Name="MediaScrubber" Grid.Column="1" Minimum="0" Maximum="100" Value="0" VerticalAlignment="Center" PointerCaptureLost="MediaScrubber_PointerCaptureLost" />
-                                <TextBlock x:Name="MediaDurText" Grid.Column="2" Text="0:00" FontSize="11" FontFamily="Cascadia Mono, Consolas" Foreground="#99FFFFFF" VerticalAlignment="Center" />
-                            </Grid>
+
                             <Grid ColumnSpacing="10">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <TextBlock x:Name="MediaPosText" Text="0:00" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="#FF9BA2B0" VerticalAlignment="Center" />
+                                <Slider x:Name="MediaScrubber" Grid.Column="1" Minimum="0" Maximum="100" Value="0" VerticalAlignment="Center" PointerCaptureLost="MediaScrubber_PointerCaptureLost" />
+                                <TextBlock x:Name="MediaDurText" Grid.Column="2" Text="0:00" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="#FF9BA2B0" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <Button Click="PrevTrackBtn_Click" CornerRadius="7" Width="34" Height="34" Padding="0" Background="#1EFFFFFF" Foreground="#FFF6F7FB" BorderThickness="0"><FontIcon Glyph="&#xE892;" FontSize="13" /></Button>
-                                    <Button x:Name="PlayPauseBtn" Click="PlayPauseBtn_Click" CornerRadius="10" Width="40" Height="40" Padding="0" Background="#FFFF6B57" Foreground="#FFFFFFFF" BorderThickness="0"><FontIcon x:Name="PlayPauseIcon" Glyph="&#xE768;" FontSize="15" /></Button>
-                                    <Button Click="NextTrackBtn_Click" CornerRadius="7" Width="34" Height="34" Padding="0" Background="#1EFFFFFF" Foreground="#FFF6F7FB" BorderThickness="0"><FontIcon Glyph="&#xE893;" FontSize="13" /></Button>
+                                    <Button Click="PrevTrackBtn_Click" CornerRadius="6" Width="32" Height="32" Padding="0" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0"><FontIcon Glyph="&#xE892;" FontSize="12" /></Button>
+                                    <Button x:Name="PlayPauseBtn" Click="PlayPauseBtn_Click" CornerRadius="6" Width="38" Height="32" Padding="0" Background="#FFE86A54" Foreground="#FF0E1014" BorderThickness="0"><FontIcon x:Name="PlayPauseIcon" Glyph="&#xE768;" FontSize="13" /></Button>
+                                    <Button Click="NextTrackBtn_Click" CornerRadius="6" Width="32" Height="32" Padding="0" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0"><FontIcon Glyph="&#xE893;" FontSize="12" /></Button>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Right">
-                                    <Button Click="MuteBtn_Click" CornerRadius="7" Width="28" Height="28" Padding="0" Background="Transparent" Foreground="#CCFFFFFF" BorderThickness="0"><FontIcon x:Name="MuteIcon" Glyph="&#xE767;" FontSize="13" /></Button>
-                                    <Slider x:Name="QuickVolumeSlider" Width="118" Minimum="0" Maximum="100" ValueChanged="QuickVolumeSlider_ValueChanged" VerticalAlignment="Center" />
+                                    <Button Click="MuteBtn_Click" CornerRadius="6" Width="28" Height="28" Padding="0" Background="Transparent" Foreground="#FF9BA2B0" BorderThickness="0"><FontIcon x:Name="MuteIcon" Glyph="&#xE767;" FontSize="12.5" /></Button>
+                                    <Slider x:Name="QuickVolumeSlider" Width="116" Minimum="0" Maximum="100" ValueChanged="QuickVolumeSlider_ValueChanged" VerticalAlignment="Center" />
                                 </StackPanel>
-                                <TextBlock x:Name="AudioDeviceLabel" Grid.Column="2" Text="Speakers" FontSize="11.5" Foreground="#B3FFFFFF" MaxWidth="105" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <TextBlock x:Name="AudioDeviceLabel" Grid.Column="2" Text="Speakers" FontSize="11.5" Foreground="#FF9BA2B0" MaxWidth="104" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                             </Grid>
-                            <Border x:Name="DualPlayerBorder" Visibility="Collapsed" BorderBrush="#22FFFFFF" BorderThickness="0,1,0,0" Padding="0,8,0,0">
-                                <Grid ColumnSpacing="8">
+
+                            <Border x:Name="DualPlayerBorder" Visibility="Collapsed" BorderBrush="#FF2A2F3B" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+                                <Grid ColumnSpacing="10">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                    <Border Width="22" Height="22" CornerRadius="6" Background="#3338BDF8"><FontIcon Glyph="&#xE768;" FontSize="10" Foreground="#FF38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
-                                    <TextBlock x:Name="DualPlayerText" Grid.Column="1" FontSize="12" Foreground="#D9FFFFFF" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                    <Button x:Name="DualPlayBtn" Click="DualPlayBtn_Click" Grid.Column="2" Content="Play" CornerRadius="7" Padding="10,2" FontSize="11" Background="#22FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
+                                    <FontIcon Glyph="&#xE768;" FontSize="11" Foreground="#FF9BA2B0" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="DualPlayerText" Grid.Column="1" FontSize="12" Foreground="#FF9BA2B0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <Button x:Name="DualPlayBtn" Click="DualPlayBtn_Click" Grid.Column="2" Content="Play" CornerRadius="6" Padding="10,3" FontSize="11.5" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
                                 </Grid>
                             </Border>
                         </StackPanel>
 
-                        <!-- TAB 2: TODAY (Calendar + Mirrored Windows Alerts) -->
-                        <StackPanel x:Name="TodayTabPanel" Visibility="Collapsed" Spacing="8" MaxHeight="200">
+                        <!-- TAB 2: TODAY -->
+                        <StackPanel x:Name="TodayTabPanel" Visibility="Collapsed" Spacing="10">
                             <Grid>
-                                <TextBlock Text="Upcoming &amp; Alerts" FontSize="12" FontWeight="SemiBold" Foreground="#FFFBBF24" VerticalAlignment="Center" />
-                                <Button HorizontalAlignment="Right" Click="RefreshToday_Click" Content="Refresh" CornerRadius="7" Padding="9,2" FontSize="11" Background="#1EFFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
+                                <TextBlock Text="Schedule and alerts" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFF2F3F5" VerticalAlignment="Center" />
+                                <Button HorizontalAlignment="Right" Click="RefreshToday_Click" Content="Refresh" CornerRadius="6" Padding="10,3" FontSize="11.5" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
                             </Grid>
-                            <ScrollViewer MaxHeight="165">
+                            <ScrollViewer MaxHeight="160">
                                 <StackPanel x:Name="TodayItemsPanel" Spacing="6" />
                             </ScrollViewer>
                         </StackPanel>
 
                         <!-- TAB 3: SHELF -->
-                        <StackPanel x:Name="ShelfTabPanel" Visibility="Collapsed" Spacing="8">
+                        <StackPanel x:Name="ShelfTabPanel" Visibility="Collapsed" Spacing="10">
                             <Grid>
-                                <TextBlock x:Name="ShelfHeaderText" Text="Shelf · Drop files onto pill" FontSize="12" FontWeight="SemiBold" Foreground="#FF7DD3FC" VerticalAlignment="Center" />
-                                <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
-                                    <Button Click="PickShelfFile_Click" Content="+ Add File" CornerRadius="7" Padding="9,2" FontSize="11" Background="#2638BDF8" Foreground="#FFBAE6FD" BorderThickness="0" />
-                                    <Button Click="ClearShelf_Click" Content="Clear" CornerRadius="7" Padding="9,2" FontSize="11" Background="#1EFFFFFF" Foreground="#CCFFFFFF" BorderThickness="0" />
+                                <TextBlock x:Name="ShelfHeaderText" Text="Shelf" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFF2F3F5" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                                    <Button Click="PickShelfFile_Click" Content="Add file" CornerRadius="6" Padding="10,3" FontSize="11.5" Background="#FFE86A54" Foreground="#FF0E1014" FontWeight="SemiBold" BorderThickness="0" />
+                                    <Button Click="ClearShelf_Click" Content="Clear" CornerRadius="6" Padding="10,3" FontSize="11.5" Background="#FF171A21" Foreground="#FF9BA2B0" BorderThickness="0" />
                                 </StackPanel>
                             </Grid>
-                            <ScrollViewer MaxHeight="165">
-                                <StackPanel x:Name="ShelfItemsPanel" Spacing="5" />
+                            <ScrollViewer MaxHeight="160">
+                                <StackPanel x:Name="ShelfItemsPanel" Spacing="6" />
                             </ScrollViewer>
                         </StackPanel>
 
-                        <!-- TAB 4: DROP (QR LAN Server + LocalSend v2 + Nearby Share) -->
-                        <Grid x:Name="DropTabPanel" Visibility="Collapsed" ColumnSpacing="12">
+                        <!-- TAB 4: DROP -->
+                        <Grid x:Name="DropTabPanel" Visibility="Collapsed" ColumnSpacing="16">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Width="116" Height="116" CornerRadius="12" Background="White" Padding="4" VerticalAlignment="Center">
+                            <Border Grid.Column="0" Width="108" Height="108" CornerRadius="8" Background="#FFF2F3F5" Padding="4" VerticalAlignment="Center">
                                 <Grid>
-                                    <TextBlock x:Name="DropQrPlaceholder" Text="Add a file for QR" FontSize="11" Foreground="#FF334155" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" />
+                                    <TextBlock x:Name="DropQrPlaceholder" Text="Stage a file for QR" FontSize="11" Foreground="#FF2A2F3B" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" />
                                     <Image x:Name="DropQrImage" Stretch="Uniform" />
                                 </Grid>
                             </Border>
-                            <StackPanel Grid.Column="1" Spacing="7" VerticalAlignment="Center">
-                                <TextBlock Text="Pillora Drop · Zero Install" FontSize="13.5" FontWeight="Bold" Foreground="#FFF6F7FB" />
-                                <TextBlock x:Name="DropStatusText" Text="Add or drag files onto the pill for instant Wi-Fi QR, LocalSend, or Nearby Share." FontSize="11.5" Foreground="#B3FFFFFF" TextWrapping="Wrap" />
+                            <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="Send over Wi-Fi" FontSize="14" FontWeight="SemiBold" Foreground="#FFF2F3F5" />
+                                <TextBlock x:Name="DropStatusText" Text="Drop a file onto the notch to start a temporary QR download link." FontSize="12" Foreground="#FF9BA2B0" TextWrapping="Wrap" />
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <Button Click="PickDropFile_Click" Content="Pick File" CornerRadius="7" Padding="11,4" FontSize="11.5" Background="#FFFF6B57" Foreground="White" BorderThickness="0" />
-                                    <Button Click="NearbyShare_Click" Content="Nearby Share" CornerRadius="7" Padding="11,4" FontSize="11.5" Background="#24FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
-                                    <Button Click="ScanLocalSend_Click" Content="LocalSend" CornerRadius="7" Padding="11,4" FontSize="11.5" Background="#24FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
-                                    <Button Click="ClearDrop_Click" Content="Clear" CornerRadius="7" Padding="9,4" FontSize="11.5" Background="#1AFFFFFF" Foreground="#CCFFFFFF" BorderThickness="0" />
+                                    <Button Click="PickDropFile_Click" Content="Choose file" CornerRadius="6" Padding="11,4" FontSize="12" Background="#FFE86A54" Foreground="#FF0E1014" FontWeight="SemiBold" BorderThickness="0" />
+                                    <Button Click="NearbyShare_Click" Content="Nearby" CornerRadius="6" Padding="10,4" FontSize="12" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
+                                    <Button Click="ScanLocalSend_Click" Content="LocalSend" CornerRadius="6" Padding="10,4" FontSize="12" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
+                                    <Button Click="ClearDrop_Click" Content="Clear" CornerRadius="6" Padding="9,4" FontSize="12" Background="Transparent" Foreground="#FF9BA2B0" BorderThickness="0" />
                                 </StackPanel>
-                                <TextBlock x:Name="DropPeersText" FontSize="11" Foreground="#FF7DD3FC" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="DropPeersText" FontSize="11.5" Foreground="#FF9BA2B0" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Grid>
 
                         <!-- TAB 5: FOCUS -->
-                        <StackPanel x:Name="FocusTabPanel" Visibility="Collapsed" Spacing="10">
-                            <Grid ColumnSpacing="14">
+                        <StackPanel x:Name="FocusTabPanel" Visibility="Collapsed" Spacing="12">
+                            <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <StackPanel Spacing="3" VerticalAlignment="Center">
-                                    <TextBlock x:Name="FocusTimeText" Text="25:00" FontSize="32" FontWeight="Bold" FontFamily="Cascadia Mono, Consolas" Foreground="#FFF6F7FB" />
-                                    <ProgressBar x:Name="FocusProgressBar" Minimum="0" Maximum="100" Value="0" Height="6" CornerRadius="2" Foreground="#FF34D399" Background="#26FFFFFF" />
-                                    <TextBlock x:Name="FocusSubtitleText" Text="Deep work · Ready when you are" FontSize="12" Foreground="#B3FFFFFF" />
+                                <StackPanel Spacing="6" VerticalAlignment="Center">
+                                    <TextBlock x:Name="FocusTimeText" Text="25:00" FontSize="32" FontWeight="Bold" FontFamily="Cascadia Mono, Consolas" Foreground="#FFF2F3F5" />
+                                    <ProgressBar x:Name="FocusProgressBar" Minimum="0" Maximum="100" Value="0" Height="3" CornerRadius="1.5" Foreground="#FFE86A54" Background="#FF2A2F3B" />
+                                    <TextBlock x:Name="FocusSubtitleText" Text="Ready" FontSize="12" Foreground="#FF9BA2B0" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                                    <Button x:Name="FocusStartBtn" Click="FocusStartBtn_Click" Content="Start" CornerRadius="8" Padding="16,8" FontSize="12.5" FontWeight="SemiBold" Background="#FF34D399" Foreground="#FF052E16" BorderThickness="0" />
-                                    <Button Click="FocusPlus5Btn_Click" Content="+5m" CornerRadius="7" Padding="10,8" FontSize="12" Background="#22FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
-                                    <Button Click="FocusResetBtn_Click" CornerRadius="7" Width="34" Height="34" Padding="0" Background="#22FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0"><FontIcon Glyph="&#xE72C;" FontSize="12" /></Button>
+                                    <Button x:Name="FocusStartBtn" Click="FocusStartBtn_Click" Content="Start" CornerRadius="6" Padding="16,7" FontSize="12.5" FontWeight="SemiBold" Background="#FFE86A54" Foreground="#FF0E1014" BorderThickness="0" />
+                                    <Button Click="FocusPlus5Btn_Click" Content="+5 min" CornerRadius="6" Padding="10,7" FontSize="12" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
+                                    <Button Click="FocusResetBtn_Click" ToolTipService.ToolTip="Reset" CornerRadius="6" Width="32" Height="32" Padding="0" Background="#FF171A21" Foreground="#FF9BA2B0" BorderThickness="0"><FontIcon Glyph="&#xE72C;" FontSize="12" /></Button>
                                 </StackPanel>
                             </Grid>
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock Text="Presets:" FontSize="12" Foreground="#99FFFFFF" VerticalAlignment="Center" />
-                                <Button Click="Preset15_Click" Content="15m" CornerRadius="7" Padding="11,3" FontSize="12" Background="#1EFFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
-                                <Button Click="Preset25_Click" Content="25m" CornerRadius="7" Padding="11,3" FontSize="12" Background="#1EFFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
-                                <Button Click="Preset50_Click" Content="50m" CornerRadius="7" Padding="11,3" FontSize="12" Background="#1EFFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
+                                <Button Click="Preset15_Click" Content="15 min" CornerRadius="6" Padding="10,4" FontSize="12" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
+                                <Button Click="Preset25_Click" Content="25 min" CornerRadius="6" Padding="10,4" FontSize="12" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
+                                <Button Click="Preset50_Click" Content="50 min" CornerRadius="6" Padding="10,4" FontSize="12" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
                             </StackPanel>
                         </StackPanel>
 
-                        <!-- TAB 6: DEVICES & AIRPODS -->
-                        <StackPanel x:Name="DevicesTabPanel" Visibility="Collapsed" Spacing="8">
+                        <!-- TAB 6: DEVICES -->
+                        <StackPanel x:Name="DevicesTabPanel" Visibility="Collapsed" Spacing="10">
                             <Grid>
-                                <TextBlock Text="Bluetooth &amp; AirPods Battery" FontSize="12" FontWeight="SemiBold" Foreground="#FF34D399" VerticalAlignment="Center" />
-                                <Button HorizontalAlignment="Right" Click="RefreshDevices_Click" Content="Scan" CornerRadius="7" Padding="9,2" FontSize="11" Background="#1EFFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
+                                <TextBlock Text="Bluetooth batteries" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFF2F3F5" VerticalAlignment="Center" />
+                                <Button HorizontalAlignment="Right" Click="RefreshDevices_Click" Content="Scan" CornerRadius="6" Padding="10,3" FontSize="11.5" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
                             </Grid>
-                            <Border x:Name="AirPodsCard" Visibility="Collapsed" CornerRadius="9" Padding="12,9" Background="#20FFFFFF">
-                                <Grid ColumnSpacing="10">
+                            <Border x:Name="AirPodsCard" Visibility="Collapsed" CornerRadius="8" Padding="12,10" Background="#FF171A21">
+                                <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock x:Name="AirPodsNameText" Text="AirPods Pro" FontSize="13.5" FontWeight="Bold" Foreground="#FFF6F7FB" />
-                                        <TextBlock Text="BLE 0x004C proximity battery" FontSize="11" Foreground="#99FFFFFF" />
+                                        <TextBlock x:Name="AirPodsNameText" Text="AirPods Pro" FontSize="13.5" FontWeight="SemiBold" Foreground="#FFF2F3F5" />
+                                        <TextBlock Text="Proximity battery" FontSize="11.5" Foreground="#FF9BA2B0" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
-                                        <StackPanel HorizontalAlignment="Center"><TextBlock x:Name="ApLeftText" Text="--" FontSize="14" FontWeight="Bold" FontFamily="Cascadia Mono, Consolas" Foreground="#FF34D399" HorizontalAlignment="Center" /><TextBlock Text="L" FontSize="10.5" Foreground="#99FFFFFF" HorizontalAlignment="Center" /></StackPanel>
-                                        <StackPanel HorizontalAlignment="Center"><TextBlock x:Name="ApRightText" Text="--" FontSize="14" FontWeight="Bold" FontFamily="Cascadia Mono, Consolas" Foreground="#FF34D399" HorizontalAlignment="Center" /><TextBlock Text="R" FontSize="10.5" Foreground="#99FFFFFF" HorizontalAlignment="Center" /></StackPanel>
-                                        <StackPanel HorizontalAlignment="Center"><TextBlock x:Name="ApCaseText" Text="--" FontSize="14" FontWeight="Bold" FontFamily="Cascadia Mono, Consolas" Foreground="#FFFBBF24" HorizontalAlignment="Center" /><TextBlock Text="Case" FontSize="10.5" Foreground="#99FFFFFF" HorizontalAlignment="Center" /></StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14">
+                                        <StackPanel HorizontalAlignment="Center"><TextBlock x:Name="ApLeftText" Text="--" FontSize="14" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" Foreground="#FFF2F3F5" HorizontalAlignment="Center" /><TextBlock Text="Left" FontSize="11" Foreground="#FF9BA2B0" HorizontalAlignment="Center" /></StackPanel>
+                                        <StackPanel HorizontalAlignment="Center"><TextBlock x:Name="ApRightText" Text="--" FontSize="14" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" Foreground="#FFF2F3F5" HorizontalAlignment="Center" /><TextBlock Text="Right" FontSize="11" Foreground="#FF9BA2B0" HorizontalAlignment="Center" /></StackPanel>
+                                        <StackPanel HorizontalAlignment="Center"><TextBlock x:Name="ApCaseText" Text="--" FontSize="14" FontWeight="SemiBold" FontFamily="Cascadia Mono, Consolas" Foreground="#FFE86A54" HorizontalAlignment="Center" /><TextBlock Text="Case" FontSize="11" Foreground="#FF9BA2B0" HorizontalAlignment="Center" /></StackPanel>
                                     </StackPanel>
                                 </Grid>
                             </Border>
-                            <ScrollViewer MaxHeight="140">
+                            <ScrollViewer MaxHeight="135">
                                 <StackPanel x:Name="DevicesListPanel" Spacing="5" />
                             </ScrollViewer>
                         </StackPanel>
 
-                        <!-- TAB 7: UNDO / RECENTS -->
-                        <StackPanel x:Name="UndoTabPanel" Visibility="Collapsed" Spacing="8">
+                        <!-- TAB 7: UNDO -->
+                        <StackPanel x:Name="UndoTabPanel" Visibility="Collapsed" Spacing="10">
                             <Grid>
-                                <TextBlock Text="Undo &amp; Recents (Ctrl+Alt+Z)" FontSize="12" FontWeight="SemiBold" Foreground="#FFA78BFA" VerticalAlignment="Center" />
-                                <Button HorizontalAlignment="Right" Click="RefreshUndo_Click" Content="Refresh Bin" CornerRadius="7" Padding="9,2" FontSize="11" Background="#1EFFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
+                                <TextBlock Text="Recent files and closed apps" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFF2F3F5" VerticalAlignment="Center" />
+                                <Button HorizontalAlignment="Right" Click="RefreshUndo_Click" Content="Refresh bin" CornerRadius="6" Padding="10,3" FontSize="11.5" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
                             </Grid>
                             <ScrollViewer MaxHeight="160">
                                 <StackPanel x:Name="UndoItemsPanel" Spacing="5" />
                             </ScrollViewer>
                         </StackPanel>
 
-                        <!-- TAB 8: VIRTUAL DESKTOPS / SPACES -->
-                        <StackPanel x:Name="SpacesTabPanel" Visibility="Collapsed" Spacing="8">
+                        <!-- TAB 8: SPACES -->
+                        <StackPanel x:Name="SpacesTabPanel" Visibility="Collapsed" Spacing="10">
                             <Grid>
-                                <TextBlock Text="Virtual Desktops &amp; Windows" FontSize="12" FontWeight="SemiBold" Foreground="#FF38BDF8" VerticalAlignment="Center" />
-                                <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Right">
-                                    <Button Click="PrevDesktop_Click" Content="← Prev" CornerRadius="7" Padding="9,2" FontSize="11" Background="#24FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
-                                    <Button Click="NextDesktop_Click" Content="Next →" CornerRadius="7" Padding="9,2" FontSize="11" Background="#24FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
+                                <TextBlock Text="Desktops and windows" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFF2F3F5" VerticalAlignment="Center" />
+                                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                                    <Button Click="PrevDesktop_Click" Content="Previous" CornerRadius="6" Padding="10,3" FontSize="11.5" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
+                                    <Button Click="NextDesktop_Click" Content="Next" CornerRadius="6" Padding="10,3" FontSize="11.5" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
                                 </StackPanel>
                             </Grid>
                             <ScrollViewer MaxHeight="155">
@@ -334,24 +394,24 @@
                             </ScrollViewer>
                         </StackPanel>
 
-                        <!-- TAB 9: MORE / CONTROLS -->
-                        <StackPanel x:Name="ControlsTabPanel" Visibility="Collapsed" Spacing="9">
+                        <!-- TAB 9: MORE -->
+                        <StackPanel x:Name="ControlsTabPanel" Visibility="Collapsed" Spacing="12">
                             <Grid x:Name="BrightnessRow" ColumnSpacing="10">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"><FontIcon Glyph="&#xE706;" FontSize="14" Foreground="#FFFBBF24" /><TextBlock Text="Brightness" FontSize="12" Foreground="#EEFFFFFF" /></StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"><FontIcon Glyph="&#xE706;" FontSize="13" Foreground="#FF9BA2B0" /><TextBlock Text="Brightness" FontSize="12" Foreground="#FFF2F3F5" /></StackPanel>
                                 <Slider x:Name="BrightnessSlider" Grid.Column="1" Minimum="0" Maximum="100" ValueChanged="BrightnessSlider_ValueChanged" />
-                                <TextBlock x:Name="BrightnessValueText" Grid.Column="2" Text="DDC/CI" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="#B3FFFFFF" VerticalAlignment="Center" />
+                                <TextBlock x:Name="BrightnessValueText" Grid.Column="2" Text="DDC/CI" FontSize="11.5" FontFamily="Cascadia Mono, Consolas" Foreground="#FF9BA2B0" VerticalAlignment="Center" />
                             </Grid>
-                            <StackPanel Orientation="Horizontal" Spacing="5">
-                                <Button Click="OpenClipboardBtn_Click" Content="Clipboard" CornerRadius="7" Padding="10,4" FontSize="11.5" Background="#2638BDF8" Foreground="#FFBAE6FD" BorderThickness="0" />
-                                <Button Click="OpenNoteBtn_Click" Content="Note" CornerRadius="7" Padding="10,4" FontSize="11.5" Background="#26A78BFA" Foreground="#FFDDD6FE" BorderThickness="0" />
-                                <Button Click="CtrlLightBtn_Click" Content="Living Light" CornerRadius="7" Padding="10,4" FontSize="11.5" Background="#22FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
-                                <Button x:Name="CtrlSyncLightBtn" Click="CtrlSyncLightBtn_Click" Content="Sync Light: Off" CornerRadius="7" Padding="10,4" FontSize="11.5" Background="#22FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
-                                <Button x:Name="CtrlSoundBtn" Click="CtrlSoundToggleBtn_Click" Content="Sound: On" CornerRadius="7" Padding="10,4" FontSize="11.5" Background="#22FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
-                                <Button Click="OpenTourBtn_Click" Content="?" CornerRadius="7" Padding="10,4" FontSize="11.5" Background="#22FFFFFF" Foreground="#FFF6F7FB" BorderThickness="0" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Button Click="OpenClipboardBtn_Click" Content="Clipboard" CornerRadius="6" Padding="10,5" FontSize="12" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
+                                <Button Click="OpenNoteBtn_Click" Content="Notes" CornerRadius="6" Padding="10,5" FontSize="12" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
+                                <Button Click="CtrlLightBtn_Click" Content="Flash light" CornerRadius="6" Padding="10,5" FontSize="12" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
+                                <Button x:Name="CtrlSyncLightBtn" Click="CtrlSyncLightBtn_Click" Content="Sync: Off" CornerRadius="6" Padding="10,5" FontSize="12" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
+                                <Button x:Name="CtrlSoundBtn" Click="CtrlSoundToggleBtn_Click" Content="Sound: On" CornerRadius="6" Padding="10,5" FontSize="12" Background="#FF171A21" Foreground="#FFF2F3F5" BorderThickness="0" />
+                                <Button Click="OpenTourBtn_Click" Content="Tour" CornerRadius="6" Padding="10,5" FontSize="12" Background="Transparent" Foreground="#FF9BA2B0" BorderThickness="0" />
                             </StackPanel>
                             <StackPanel Spacing="4">
-                                <TextBlock Text="Audio Output" FontSize="11" Foreground="#99FFFFFF" />
+                                <TextBlock Text="Audio output" FontSize="11.5" Foreground="#FF9BA2B0" />
                                 <StackPanel x:Name="OutputDevicesPanel" Spacing="3" />
                             </StackPanel>
                         </StackPanel>
@@ -359,16 +419,16 @@
                 </Grid>
             </Border>
 
-            <!-- Right Concave Notch Shoulder Flare (flush with top monitor bezel) -->
+            <!-- Right concave shoulder flare (12x12 C1 quarter-arc flush at y=0) -->
             <Path x:Name="RightFlare"
                   Grid.Column="2"
-                  Width="14"
-                  Height="14"
+                  Width="12"
+                  Height="12"
                   VerticalAlignment="Top"
                   HorizontalAlignment="Left"
-                  Fill="#FF050507"
+                  Fill="#FF0E1014"
                   IsHitTestVisible="False"
-                  Data="M 0,0 L 14,0 A 14,14 0 0 0 0,14 Z" />
+                  Data="M 0,0 L 12,0 A 12,12 0 0 0 0,12 Z" />
         </Grid>
     </Grid>
 </Window>
