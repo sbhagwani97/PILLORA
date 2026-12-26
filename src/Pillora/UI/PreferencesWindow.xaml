@@ -362,6 +362,22 @@
                                 <TextBlock Text="Interaction, privacy shield, shortcuts, and startup." FontSize="12.5" Opacity="0.65" />
                             </StackPanel>
 
+                            <!-- Dedicated Auto-Launch Card (impossible to miss!) -->
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="Auto-launch on power on" FontSize="14" FontWeight="SemiBold" />
+                                        <TextBlock x:Name="StartupStatusText" Text="Starts PILLORA automatically when you sign in to Windows" FontSize="11.5" Opacity="0.65" TextWrapping="Wrap" />
+                                        <Button Click="OpenStartupApps_Click" Content="Open Windows Startup Apps" Margin="0,4,0,0" Padding="8,3" FontSize="11" CornerRadius="6" Background="Transparent" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" />
+                                    </StackPanel>
+                                    <ToggleSwitch x:Name="StartWithWinToggle" Grid.Column="1" VerticalAlignment="Center" OnContent="On" OffContent="Off" Toggled="StartWithWinToggle_Toggled" />
+                                </Grid>
+                            </Border>
+
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="10" Padding="15">
                                 <StackPanel Spacing="4">
                                     <TextBlock Text="Behavior &amp; Privacy" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,4" />
@@ -372,7 +388,6 @@
                                     <ToggleSwitch x:Name="AutoPrivacyShareToggle" Header="Auto Privacy Shield when OBS is running" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
                                     <ToggleSwitch x:Name="AutoPrivacyCamToggle" Header="Auto Privacy Shield when webcam is active" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
                                     <ToggleSwitch x:Name="KeepAwakeToggle" Header="Keep screen awake during Focus Timer" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
-                                    <ToggleSwitch x:Name="StartWithWinToggle" Header="Start PILLORA with Windows" OnContent="On" OffContent="Off" Toggled="AnyToggle_Changed" />
                                 </StackPanel>
                             </Border>
 

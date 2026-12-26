@@ -40,6 +40,7 @@ public sealed class SettingsService
                 {
                     Current = parsed;
                     Clamp(Current);
+                    Current.StartWithWindows = StartupHelper.IsEnabled();
                     return;
                 }
             }

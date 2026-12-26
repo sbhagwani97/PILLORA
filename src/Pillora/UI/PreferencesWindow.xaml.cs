@@ -148,7 +148,8 @@ public sealed partial class PreferencesWindow : Window
         AutoPrivacyShareToggle.IsOn = s.AutoPrivacyScreenShare;
         AutoPrivacyCamToggle.IsOn = s.AutoPrivacyWebcam;
         KeepAwakeToggle.IsOn = s.KeepAwakeDuringFocus;
-        StartWithWinToggle.IsOn = s.StartWithWindows;
+        StartWithWinToggle.IsOn = StartupHelper.IsEnabled();
+        UpdateStartupStatusLabel(StartWithWinToggle.IsOn);
 
         SettingsPathText.Text = _settings.SettingsFilePath;
         _loading = false;
@@ -297,6 +298,27 @@ public sealed partial class PreferencesWindow : Window
         _settings.Update(s => s.CalendarIcsUrls.Clear());
         IcsCountText.Text = "0 calendar feeds configured";
         _sound.Play(PilloraSound.Collapse);
+    }
+
+    private void StartWithWinToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        bool on = StartWithWinToggle.IsOn;
+        _settings.Update(s => s.StartWithWindows = on);
+        UpdateStartupStatusLabel(StartupHelper.IsEnabled());
+        _sound.Play(PilloraSound.Tick);
+    }
+
+    private void UpdateStartupStatusLabel(bool enabled)
+    {
+        StartupStatusText.Text = enabled
+            ? "Enabled in Windows Startup (launches on sign-in)"
+            : "Starts PILLORA automatically when you sign in to Windows";
+    }
+
+    private void OpenStartupApps_Click(object sender, RoutedEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo("ms-settings:startupapps") { UseShellExecute = true }); } catch { }
     }
 
     private void OpenConfigFolder_Click(object sender, RoutedEventArgs e)
